@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Мастер пропорций и процентов — Дмитрий Основин (к.т.н.)</title>
+<style>
+  :root {
+    --bg: #081224;
+    --bg-card: #0e1d38;
+    --bg-panel: #13274a;
+    --grid: rgba(56, 189, 248, 0.08);
+    --border: rgba(56, 189, 248, 0.25);
+    --cyan: #38bdf8;
+    --orange: #f97316;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--text);
+    line-height: 1.55;
+    padding-bottom: 90px;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+  
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0b1933 0%, #132b54 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .brand-tag {
+    display: inline-block;
+    background: rgba(249, 115, 22, 0.15);
+    color: var(--orange);
+    border: 1px solid rgba(249, 115, 22, 0.4);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .header h1 { font-size: 24px; font-weight: 800; color: #fff; }
+  .header p { font-size: 14px; color: var(--cyan); margin-top: 2px; }
+  .author-badge {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid var(--cyan);
+    border-radius: 12px;
+    padding: 10px 16px;
+    text-align: right;
+  }
+  .author-badge .name { font-weight: 700; font-size: 15px; color: #fff; }
+  .author-badge .role { font-size: 12px; color: var(--cyan); }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .tab-btn span { display: block; font-size: 11px; font-weight: 500; opacity: 0.8; margin-top: 2px; }
+  .tab-btn:hover { border-color: var(--cyan); color: #fff; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(249, 115, 22, 0.15));
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+  }
+
+  /* Module Cards */
+  .module { display: none; }
+  .module.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 { font-size: 20px; margin-bottom: 12px; color: #fff; display: flex; align-items: center; gap: 10px; }
+
+  /* Rule Memo */
+  .rule-box {
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 4px solid var(--cyan);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+  .rule-box strong { color: var(--cyan); }
+  .rule-box ul { margin-left: 18px; margin-top: 6px; }
+  .rule-box li { margin-bottom: 4px; }
+
+  /* Detailed Solution Block */
+  .solution-box {
+    display: none;
+    background: #09152b;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-left: 4px solid var(--orange);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-top: 16px;
+    font-size: 14.5px;
+  }
+  .solution-box.visible { display: block; animation: fadeIn 0.25s ease; }
+  .solution-title {
+    font-weight: 800;
+    color: var(--orange);
+    font-size: 15px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sol-step {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .sol-step strong { color: var(--cyan); }
+  .sol-answer {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    border-radius: 8px;
+    color: #86efac;
+    font-weight: 700;
+  }
+
+  /* Proportion Display */
+  .prop-stage {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .prop-eq {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 10px 0;
+  }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; }
+  .frac .top { border-bottom: 3px solid var(--cyan); padding: 0 14px 4px; min-width: 60px; }
+  .frac .bot { padding: 4px 14px 0; min-width: 60px; }
+  .var-x { color: var(--orange); }
+
+  .step-panel {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .step-title { font-size: 14px; font-weight: 700; color: var(--cyan); margin-bottom: 8px; }
+  .inline-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+
+  input[type="number"], input[type="text"] {
+    background: #081224;
+    border: 2px solid var(--border);
+    color: #fff;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    width: 115px;
+    text-align: center;
+  }
+  input:focus { outline: none; border-color: var(--cyan); }
+
+  .btn {
+    background: var(--cyan);
+    color: #081224;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-outline { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); }
+  .btn-sol { background: rgba(249, 115, 22, 0.15); border: 1px solid var(--orange); color: #fdba74; }
+  .btn-sol:hover { background: rgba(249, 115, 22, 0.28); color: #fff; }
+
+  .feedback { margin-top: 10px; font-size: 14px; font-weight: 600; }
+  .ok { color: var(--green); }
+  .err { color: var(--red); }
+
+  /* Detector Cards */
+  .situation-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 600px) { .choice-grid { grid-template-columns: 1fr; } }
+  .choice-btn {
+    background: #0b1933;
+    border: 2px solid var(--border);
+    color: #fff;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .choice-btn:hover { border-color: var(--cyan); }
+  .choice-btn small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+
+  /* Percent Schemes */
+  .scheme-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .scheme-pill {
+    background: #0b1933;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .scheme-pill.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+  /* Battle Mode */
+  .battle-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .streak-badge {
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .hint-box {
+    display: none;
+    background: rgba(249, 115, 22, 0.1);
+    border: 1px solid rgba(249, 115, 22, 0.45);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 14px;
+    font-size: 14px;
+  }
+  .hint-box strong { color: var(--orange); display: block; margin-bottom: 4px; }
+
+  /* Victory Promo Banner */
+  .victory-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(56, 189, 248, 0.15));
+    border: 1px solid var(--green);
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 16px;
+  }
+  .victory-banner h4 { color: #fff; font-size: 16px; margin-bottom: 6px; }
+  .victory-banner p { font-size: 13.5px; color: #e2e8f0; margin-bottom: 12px; }
+  .promo-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .promo-link {
+    text-decoration: none;
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    border: none;
+  }
+  .tg-btn { background: #229ED9; color: #fff; }
+  .wa-btn { background: #25D366; color: #081224; }
+  .max-btn { background: #3b82f6; color: #fff; }
+
+  /* Footer Promo Card */
+  .footer-promo {
+    background: linear-gradient(135deg, #0f2142 0%, #172e59 100%);
+    border: 1px solid var(--cyan);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 30px;
+  }
+  .footer-promo h3 { font-size: 19px; color: #fff; margin-bottom: 6px; }
+  .footer-promo .sub { font-size: 14px; color: var(--cyan); margin-bottom: 14px; font-weight: 600; }
+  .footer-promo p { font-size: 14px; color: #cbd5e1; margin-bottom: 16px; }
+
+  /* Floating Button & Modal */
+  .float-btn {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 8px 25px rgba(249, 115, 22, 0.45);
+    cursor: pointer;
+    z-index: 99;
+  }
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 9, 20, 0.82);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--cyan);
+    border-radius: 16px;
+    max-width: 440px;
+    width: 100%;
+    padding: 24px;
+    position: relative;
+  }
+  .close-modal {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 22px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="brand-tag">Математика без зубрёжки • 6 класс</div>
+      <h1>Мастер пропорций и процентов</h1>
+      <p>Инженерный тренажёр с пошаговым разбором и полными решениями</p>
+    </div>
+    <div class="author-badge">
+      <div class="name">Основин Дмитрий Иванович</div>
+      <div class="role">Кандидат технических наук (Ph.D.)</div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">
+      1. Золотое правило креста
+      <span>Пошаговое решение пропорций</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab(1)">
+      2. Детектор зависимости
+      <span>Прямая ↑↑ против Обратной ↑↓</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab(2)">
+      3. Три схемы процентов
+      <span>Скидка, обратный %, доля</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab(3)">
+      4. Боевой тренажёр
+      <span>Задачи + полные разборы</span>
+    </button>
+  </div>
+
+  <!-- MODULE 1: CROSS RULE -->
+  <div class="module active" id="mod-0">
+    <div class="card">
+      <h2>📐 Золотое правило пропорции («Метод креста»)</h2>
+      <div class="rule-box">
+        <strong>Памятка инженера (Основное свойство пропорции):</strong>
+        <ul>
+          <li>В верной пропорции <strong>произведение крайних членов равно произведению средних</strong> (перемножаем крест-накрест).</li>
+          <li><strong>Шаг 1:</strong> Перемножь два известных числа, которые стоят по диагонали друг напротив друга.</li>
+          <li><strong>Шаг 2:</strong> Раздели полученное произведение на третье известное число, которое стоит по диагонали напротив <strong>x</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="prop-stage">
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 6px;">Реши пропорцию по шагам:</div>
+        <div class="prop-eq" id="prop-display"></div>
+      </div>
+
+      <div class="step-panel">
+        <div class="step-title">Шаг 1. Перемножаем известную диагональ (крест-накрест):</div>
+        <div class="inline-form">
+          <span id="step1-label"></span>
+          <input type="number" id="step1-in" placeholder="?">
+          <button class="btn" onclick="checkPropStep1()">Проверить шаг 1</button>
+        </div>
+        <div class="feedback" id="step1-fb"></div>
+      </div>
+
+      <div class="step-panel" id="step2-box" style="opacity: 0.45; pointer-events: none;">
+        <div class="step-title">Шаг 2. Делим произведение на число напротив x:</div>
+        <div class="inline-form">
+          <span id="step2-label"></span>
+          <input type="number" id="step2-in" placeholder="x = ?">
+          <button class="btn btn-orange" onclick="checkPropStep2()">Найти x</button>
+        </div>
+        <div class="feedback" id="step2-fb"></div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;">
+        <button class="btn btn-sol" onclick="toggleSolution('sol-mod0')">📖 Показать полное подробное решение</button>
+        <button class="btn btn-outline" onclick="genProp()">🔄 Новая пропорция</button>
+      </div>
+
+      <div class="solution-box" id="sol-mod0"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 2: DEPENDENCY DETECTOR -->
+  <div class="module" id="mod-1">
+    <div class="card">
+      <h2>🧭 Детектор зависимости: Прямая или Обратная?</h2>
+      <div class="rule-box">
+        <strong>Главная ловушка 6 класса — не перепутать направление стрелок!</strong>
+        <ul>
+          <li><strong>Прямая пропорциональность (↑↑):</strong> Чем больше первая величина, тем <em>больше</em> вторая (например: больше товаров → выше цена). Решаем <strong>крест-накрест</strong>.</li>
+          <li><strong>Обратная пропорциональность (↑↓):</strong> Чем больше первая величина, тем <em>меньше</em> вторая (например: больше рабочих → меньше времени на стройку). Умножаем <strong>по строчкам</strong>!</li>
+        </ul>
+      </div>
+
+      <div class="situation-box" id="det-text"></div>
+
+      <div class="choice-grid">
+        <button class="choice-btn" onclick="checkDetector('direct')">
+          ⬆️⬆️ Прямая зависимость
+          <small>Обе величины растут или уменьшаются вместе (решаем крест-накрест)</small>
+        </button>
+        <button class="choice-btn" onclick="checkDetector('inverse')">
+          ⬆️⬇️ Обратная зависимость
+          <small>Одна величина растёт, а другая уменьшается (умножаем по строчкам)</small>
+        </button>
+      </div>
+
+      <div class="feedback" id="det-fb" style="margin-bottom: 14px;"></div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <button class="btn btn-sol" onclick="toggleSolution('sol-mod1')">📖 Показать полное подробное решение задачи</button>
+        <button class="btn btn-outline" onclick="nextDetector()">➡️ Следующая ситуация</button>
+      </div>
+
+      <div class="solution-box" id="sol-mod1"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 3: PERCENT SCHEMES -->
+  <div class="module" id="mod-2">
+    <div class="card">
+      <h2>📊 Три главные схемы процентов</h2>
+      <div class="scheme-tabs">
+        <button class="scheme-pill active" onclick="setScheme(0)">Схема 1: Найти % от числа</button>
+        <button class="scheme-pill" onclick="setScheme(1)">Схема 2: Найти число по его % (Обратная)</button>
+        <button class="scheme-pill" onclick="setScheme(2)">Схема 3: Сколько % составляет число</button>
+      </div>
+
+      <div class="rule-box" id="scheme-rule"></div>
+
+      <div class="situation-box" id="scheme-task"></div>
+
+      <div class="inline-form">
+        <span>Ваш ответ:</span>
+        <input type="number" id="scheme-in" placeholder="Число">
+        <button class="btn btn-orange" onclick="checkScheme()">Проверить</button>
+        <button class="btn btn-sol" onclick="toggleSolution('sol-mod2')">📖 Полное решение</button>
+        <button class="btn btn-outline" onclick="genSchemeTask()">🔄 Другой пример</button>
+      </div>
+
+      <div class="feedback" id="scheme-fb"></div>
+      <div class="solution-box" id="sol-mod2"></div>
+    </div>
+  </div>
+
+  <!-- MODULE 4: BATTLE TRAINER -->
+  <div class="module" id="mod-3">
+    <div class="card">
+      <div class="battle-top">
+        <h2>⚡ Боевой тренажёр (Задачи + подробные разборы)</h2>
+        <div class="streak-badge">Серия побед: <span id="streak-val">0</span> 🔥</div>
+      </div>
+
+      <div class="scheme-tabs">
+        <button class="scheme-pill active" onclick="setBattleLvl(1, this)">Уровень 1: Пропорции</button>
+        <button class="scheme-pill" onclick="setBattleLvl(2, this)">Уровень 2: Проценты и скидки</button>
+        <button class="scheme-pill" onclick="setBattleLvl(3, this)">Уровень 3: Ловушки (Обратные задачи)</button>
+      </div>
+
+      <div class="situation-box" id="battle-q"></div>
+
+      <div class="inline-form">
+        <span>Ответ:</span>
+        <input type="number" id="battle-in" placeholder="x = ?">
+        <button class="btn btn-orange" onclick="checkBattle()">Ответить</button>
+        <button class="btn btn-outline" onclick="toggleHint()">💡 Подсказка</button>
+        <button class="btn btn-sol" onclick="toggleSolution('sol-mod3')">📖 Подробное решение</button>
+        <button class="btn btn-outline" onclick="genBattle()">➡️ Следующая</button>
+      </div>
+
+      <div class="hint-box" id="battle-hint">
+        <strong>💡 Подсказка от Основина Дмитрия Ивановича (к.т.н.):</strong>
+        <span id="hint-text"></span>
+      </div>
+
+      <div class="feedback" id="battle-fb"></div>
+      <div class="solution-box" id="sol-mod3"></div>
+
+      <!-- Victory Banner -->
+      <div class="victory-banner" id="victory-banner">
+        <h4>🏆 Отличная работа! Проект «Математика с Дмитрием Основиным»</h4>
+        <p>Хотите так же уверенно решать любые задачи 6 класса без зубрёжки и страха перед контрольными? Запишитесь на пробный урок с диагностикой знаний!</p>
+        <div class="promo-links">
+          <a href="https://t.me/Dimaa_on" target="_blank" class="promo-link tg-btn">✈️ Написать в Telegram (@Dimaa_on)</a>
+          <a href="https://wa.me/79222088339" target="_blank" class="promo-link wa-btn">💬 Написать в WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Promo Card -->
+  <div class="footer-promo">
+    <div class="brand-tag">Персональные занятия и мини-группы</div>
+    <h3>Математика с Дмитрием Основиным</h3>
+    <div class="sub">Преподаватель: Основин Дмитрий Иванович • Кандидат технических наук (Ph.D.)</div>
+    <p>Помогаю ученикам 5–9 классов закрыть пробелы, разобраться в дробях, пропорциях и уравнениях без скучной зубрёжки — через логику, наглядные схемы и реальные примеры из жизни и инженерии.</p>
+    <div class="promo-links">
+      <a href="https://t.me/Dimaa_on" target="_blank" class="promo-link tg-btn">✈️ Telegram: @Dimaa_on</a>
+      <a href="https://wa.me/79222088339" target="_blank" class="promo-link wa-btn">💬 WhatsApp</a>
+      <button class="promo-link max-btn" onclick="copyMaxPhone()">📋 Скопировать номер для MAX (+7-922-208-83-39)</button>
+    </div>
+    <div id="copy-toast" style="color: var(--green); font-size: 13px; font-weight: 700; margin-top: 8px; display: none;">✅ Номер +7-922-208-83-39 скопирован в буфер обмена!</div>
+  </div>
+</div>
+
+<!-- Floating Contact Button -->
+<button class="float-btn" onclick="openModal()">💬 Задать вопрос преподавателю</button>
+
+<!-- Contact Modal -->
+<div class="modal-bg" id="contact-modal">
+  <div class="modal-card">
+    <button class="close-modal" onclick="closeModal()">×</button>
+    <div class="brand-tag">Связь с преподавателем</div>
+    <h3 style="margin-bottom: 6px;">Основин Дмитрий Иванович</h3>
+    <p style="font-size: 13.5px; color: var(--cyan); margin-bottom: 14px;">Кандидат технических наук • Репетитор по математике</p>
+    <p style="font-size: 14px; color: #cbd5e1; margin-bottom: 16px;">Напишите мне в удобный мессенджер, чтобы записаться на пробный урок или задать вопрос по программе 6 класса:</p>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <a href="https://t.me/Dimaa_on" target="_blank" class="promo-link tg-btn" style="justify-content: center;">✈️ Написать в Telegram (@Dimaa_on)</a>
+      <a href="https://wa.me/79222088339" target="_blank" class="promo-link wa-btn" style="justify-content: center;">💬 Написать в WhatsApp</a>
+      <button class="promo-link max-btn" style="justify-content: center;" onclick="copyMaxPhoneModal()">📋 Скопировать номер для MAX (+7-922-208-83-39)</button>
+    </div>
+    <div id="copy-toast-modal" style="color: var(--green); font-size: 13px; font-weight: 700; margin-top: 10px; text-align: center; display: none;">✅ Номер скопирован!</div>
+  </div>
+</div>
+
+<script>
+// Tabs
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.module').forEach((m, i) => m.classList.toggle('active', i === idx));
+}
+
+function toggleSolution(id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('visible');
+}
+
+// MODULE 1: PROPORTION
+let prop = { a: 4, b: 6, c: 10, x: 15, xPos: 'botRight' };
+
+function genProp() {
+  const k = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+  const baseA = [2, 3, 4, 5, 6, 7][Math.floor(Math.random() * 6)];
+  const baseB = [3, 4, 5, 7, 8, 9][Math.floor(Math.random() * 6)];
+  if (baseA === baseB) return genProp();
+  
+  prop.a = baseA;
+  prop.b = baseB;
+  prop.c = baseA * k;
+  prop.x = baseB * k;
+  
+  const disp = document.getElementById('prop-display');
+  disp.innerHTML = `
+    <div class="frac"><div class="top">${prop.a}</div><div class="bot">${prop.b}</div></div>
+    <div>=</div>
+    <div class="frac"><div class="top">${prop.c}</div><div class="bot var-x">x</div></div>
+  `;
+  
+  document.getElementById('step1-label').innerText = `${prop.b} · ${prop.c} = `;
+  document.getElementById('step1-in').value = '';
+  document.getElementById('step1-fb').innerHTML = '';
+  
+  const s2 = document.getElementById('step2-box');
+  s2.style.opacity = '0.45';
+  s2.style.pointerEvents = 'none';
+  document.getElementById('step2-label').innerText = `${prop.b * prop.c} : ${prop.a} = `;
+  document.getElementById('step2-in').value = '';
+  document.getElementById('step2-fb').innerHTML = '';
+
+  const sol = document.getElementById('sol-mod0');
+  sol.classList.remove('visible');
+  sol.innerHTML = `
+    <div class="solution-title">📖 Полное подробное решение пропорции ${prop.a}/${prop.b} = ${prop.c}/x</div>
+    <div class="sol-step"><strong>Шаг 1. Применяем основное свойство пропорции (метод креста):</strong><br>
+    Произведение крайних членов равно произведению средних: <b>${prop.a} · x = ${prop.b} · ${prop.c}</b>.</div>
+    <div class="sol-step"><strong>Шаг 2. Вычисляем известную диагональ (правую часть):</strong><br>
+    ${prop.b} · ${prop.c} = <b>${prop.b * prop.c}</b>. Получаем простое уравнение: <b>${prop.a} · x = ${prop.b * prop.c}</b>.</div>
+    <div class="sol-step"><strong>Шаг 3. Находим неизвестный множитель x:</strong><br>
+    Делим произведение на число, которое стояло напротив x: x = ${prop.b * prop.c} : ${prop.a} = <b>${prop.x}</b>.</div>
+    <div class="sol-answer">✅ Ответ: x = ${prop.x}</div>
+  `;
+}
+
+function checkPropStep1() {
+  const val = Number(document.getElementById('step1-in').value);
+  const target = prop.b * prop.c;
+  const fb = document.getElementById('step1-fb');
+  if (val === target) {
+    fb.innerHTML = `<span class="ok">✅ Верно! ${prop.b} · ${prop.c} = ${target}. Теперь переходим к Шагу 2.</span>`;
+    const s2 = document.getElementById('step2-box');
+    s2.style.opacity = '1';
+    s2.style.pointerEvents = 'auto';
+  } else {
+    fb.innerHTML = `<span class="err">❌ Ошибка. Перемножь два известных числа по диагонали: ${prop.b} · ${prop.c}.</span>`;
+  }
+}
+
+function checkPropStep2() {
+  const val = Number(document.getElementById('step2-in').value);
+  const fb = document.getElementById('step2-fb');
+  if (val === prop.x) {
+    fb.innerHTML = `<span class="ok">🎉 Отлично! Корень найден: x = ${prop.x}. Нажми «Новая пропорция», чтобы закрепить!</span>`;
+  } else {
+    fb.innerHTML = `<span class="err">❌ Неверно. Раздели ${prop.b * prop.c} на число ${prop.a}, которое стоит напротив x.</span>`;
+  }
+}
+
+// MODULE 2: DETECTOR
+const situations = [
+  {
+    text: "3 каменщика могут сложить забор за 8 дней. За сколько дней сложат этот же забор 6 каменщиков (если работают с той же скоростью)?",
+    type: "inverse",
+    explain: "Это ОБРАТНАЯ зависимость (↑↓): каменщиков стало в 2 раза больше, значит времени понадобится в 2 раза меньше!",
+    solution: `
+      <div class="solution-title">📖 Подробное решение задачи с обратной зависимостью</div>
+      <div class="sol-step"><strong>Шаг 1. Записываем краткую схему:</strong><br>
+      3 каменщика — 8 дней<br>
+      6 каменщиков — x дней</div>
+      <div class="sol-step"><strong>Шаг 2. Определяем вид зависимости:</strong><br>
+      Рабочих стало больше (6 > 3), значит работу они закончат быстрее — дней станет меньше. Стрелки смотрят в разные стороны (↑↓) — это <b>обратная пропорциональность</b>.</div>
+      <div class="sol-step"><strong>Шаг 3. Составляем уравнение (умножаем по строчкам!):</strong><br>
+      Общий объём работы не меняется: <b>6 · x = 3 · 8</b><br>
+      6 · x = 24<br>
+      x = 24 : 6 = <b>4 (дня)</b>.</div>
+      <div class="sol-answer">✅ Ответ: 4 дня (ловушка: если бы решали крест-накрест, получили бы 16 дней — абсурд!).</div>
+    `
+  },
+  {
+    text: "За 4 кг яблок заплатили 360 рублей. Сколько рублей будут стоить 7 кг таких же яблок?",
+    type: "direct",
+    explain: "Это ПРЯМАЯ зависимость (↑↑): чем больше килограммов яблок мы берём, тем больше денег заплатим.",
+    solution: `
+      <div class="solution-title">📖 Подробное решение задачи с прямой зависимостью</div>
+      <div class="sol-step"><strong>Шаг 1. Записываем краткую схему:</strong><br>
+      4 кг — 360 руб.<br>
+      7 кг — x руб.</div>
+      <div class="sol-step"><strong>Шаг 2. Определяем вид зависимости:</strong><br>
+      Вес увеличился (7 > 4), значит и стоимость вырастет. Стрелки направлены в одну сторону (↑↑) — это <b>прямая пропорциональность</b>.</div>
+      <div class="sol-step"><strong>Шаг 3. Решаем пропорцию крест-накрест:</strong><br>
+      4 / 7 = 360 / x<br>
+      4 · x = 7 · 360<br>
+      4 · x = 2520<br>
+      x = 2520 : 4 = <b>630 (рублей)</b>.</div>
+      <div class="sol-answer">✅ Ответ: 630 рублей.</div>
+    `
+  },
+  {
+    text: "Автомобиль проехал расстояние между городами за 4 часа со скоростью 60 км/ч. С какой скоростью он должен ехать, чтобы пройти этот путь за 3 часа?",
+    type: "inverse",
+    explain: "Это ОБРАТНАЯ зависимость (↑↓): чтобы приехать быстрее (за меньшее время), скорость нужно увеличить!",
+    solution: `
+      <div class="solution-title">📖 Подробное решение задачи на скорость и время</div>
+      <div class="sol-step"><strong>Шаг 1. Записываем краткую схему:</strong><br>
+      4 часа — 60 км/ч<br>
+      3 часа — x км/ч</div>
+      <div class="sol-step"><strong>Шаг 2. Определяем вид зависимости:</strong><br>
+      Время уменьшилось (с 4 до 3 часов), значит скорость должна увеличиться. Стрелки в разные стороны (↑↓) — это <b>обратная зависимость</b>.</div>
+      <div class="sol-step"><strong>Шаг 3. Умножаем по строчкам (путь S = v · t одинаков):</strong><br>
+      3 · x = 4 · 60<br>
+      3 · x = 240<br>
+      x = 240 : 3 = <b>80 (км/ч)</b>.</div>
+      <div class="sol-answer">✅ Ответ: 80 км/ч.</div>
+    `
+  },
+  {
+    text: "Из 10 кг свежих слив получается 3 кг чернослива. Сколько чернослива получится из 30 кг свежих слив?",
+    type: "direct",
+    explain: "Это ПРЯМАЯ зависимость (↑↑): чем больше свежего сырья загрузили, тем больше готового продукта получили.",
+    solution: `
+      <div class="solution-title">📖 Подробное решение задачи на массу продукта</div>
+      <div class="sol-step"><strong>Шаг 1. Записываем краткую схему:</strong><br>
+      10 кг свежих — 3 кг сушёных<br>
+      30 кг свежих — x кг сушёных</div>
+      <div class="sol-step"><strong>Шаг 2. Определяем вид зависимости:</strong><br>
+      Свежих слив стало больше (30 > 10), значит и чернослива выйдет больше (↑↑) — это <b>прямая зависимость</b>.</div>
+      <div class="sol-step"><strong>Шаг 3. Решаем крест-накрест:</strong><br>
+      10 · x = 30 · 3<br>
+      10 · x = 90<br>
+      x = 90 : 10 = <b>9 (кг)</b>.</div>
+      <div class="sol-answer">✅ Ответ: 9 кг чернослива.</div>
+    `
+  }
+];
+let detIdx = 0;
+
+function renderDetector() {
+  const item = situations[detIdx];
+  document.getElementById('det-text').innerText = item.text;
+  document.getElementById('det-fb').innerHTML = '';
+  const sol = document.getElementById('sol-mod1');
+  sol.classList.remove('visible');
+  sol.innerHTML = item.solution;
+}
+
+function checkDetector(ans) {
+  const item = situations[detIdx];
+  const fb = document.getElementById('det-fb');
+  if (ans === item.type) {
+    fb.innerHTML = `<span class="ok">✅ Точно в цель! ${item.explain}</span>`;
+  } else {
+    fb.innerHTML = `<span class="err">❌ Попался в ловушку! ${item.explain}</span>`;
+  }
+}
+
+function nextDetector() {
+  detIdx = (detIdx + 1) % situations.length;
+  renderDetector();
+}
+
+// MODULE 3: PERCENT SCHEMES
+let curScheme = 0;
+let schemeAns = 0;
+
+function setScheme(idx) {
+  curScheme = idx;
+  document.querySelectorAll('#mod-2 .scheme-pill').forEach((p, i) => p.classList.toggle('active', i === idx));
+  genSchemeTask();
+}
+
+function genSchemeTask() {
+  const ruleEl = document.getElementById('scheme-rule');
+  const taskEl = document.getElementById('scheme-task');
+  const solEl = document.getElementById('sol-mod2');
+  document.getElementById('scheme-in').value = '';
+  document.getElementById('scheme-fb').innerHTML = '';
+  solEl.classList.remove('visible');
+
+  if (curScheme === 0) {
+    ruleEl.innerHTML = `<strong>Схема 1. Как найти процент от числа:</strong><br>Раздели число на 100 (узнаешь 1%) и умножь на нужное количество процентов.`;
+    const price = [1200, 1500, 2000, 2400, 3000][Math.floor(Math.random() * 5)];
+    const pct = [15, 20, 25, 30][Math.floor(Math.random() * 4)];
+    const disc = (price / 100) * pct;
+    schemeAns = price - disc;
+    taskEl.innerText = `Куртка стоила ${price} рублей. На распродаже сделали скидку ${pct}%. Сколько рублей стала стоить куртка?`;
+    solEl.innerHTML = `
+      <div class="solution-title">📖 Подробное решение (Схема 1: Процент от числа)</div>
+      <div class="sol-step"><strong>Шаг 1. Находим 1% от начальной цены:</strong><br>
+      ${price} : 100 = <b>${price / 100} рублей</b> (это 1%).</div>
+      <div class="sol-step"><strong>Шаг 2. Вычисляем размер скидки в рублях (${pct}%):</strong><br>
+      ${price / 100} · ${pct} = <b>${disc} рублей</b> (скидка).</div>
+      <div class="sol-step"><strong>Шаг 3. Вычитаем скидку из старой цены:</strong><br>
+      ${price} − ${disc} = <b>${schemeAns} рублей</b>.</div>
+      <div class="sol-answer">✅ Ответ: ${schemeAns} рублей.</div>
+    `;
+  } else if (curScheme === 1) {
+    ruleEl.innerHTML = `<strong>Схема 2. Обратная задача (Найти исходную цену 100%):</strong><br>Определи, сколько процентов составляет новая цена (100% − скидка%). Раздели новую цену на эти проценты (узнаешь 1%) и умножь на 100.`;
+    const orig = [1000, 1500, 2000, 2500, 3000][Math.floor(Math.random() * 5)];
+    const pct = [20, 25, 40][Math.floor(Math.random() * 3)];
+    const remPct = 100 - pct;
+    const nowPrice = (orig * remPct) / 100;
+    schemeAns = orig;
+    taskEl.innerText = `После скидки ${pct}% наушники стали стоить ${nowPrice} рублей. Сколько рублей они стоили ДО распродажи?`;
+    solEl.innerHTML = `
+      <div class="solution-title">📖 Подробное решение (Схема 2: Обратный процент)</div>
+      <div class="sol-step"><strong>Внимание на ловушку!</strong> Нельзя считать ${pct}% от ${nowPrice} рублей, потому что скидку делали от старой неизвестной цены!</div>
+      <div class="sol-step"><strong>Шаг 1. Узнаём, сколько процентов составляет новая цена:</strong><br>
+      Старая цена была 100%. После скидки ${pct}% осталось: 100% − ${pct}% = <b>${remPct}%</b>.</div>
+      <div class="sol-step"><strong>Шаг 2. Находим 1% (делим известную цену на её проценты):</strong><br>
+      ${nowPrice} : ${remPct} = <b>${nowPrice / remPct} рублей</b> (это 1%).</div>
+      <div class="sol-step"><strong>Шаг 3. Восстанавливаем полную цену (100%):</strong><br>
+      ${nowPrice / remPct} · 100 = <b>${orig} рублей</b>.</div>
+      <div class="sol-answer">✅ Ответ: ${orig} рублей.</div>
+    `;
+  } else {
+    ruleEl.innerHTML = `<strong>Схема 3. Сколько процентов одно число составляет от другого:</strong><br>Раздели часть на целое и умножь на 100% (или составь пропорцию, где целое — это 100%).`;
+    const total = [20, 25, 40, 50][Math.floor(Math.random() * 4)];
+    const part = [6, 8, 10, 12, 15][Math.floor(Math.random() * 5)];
+    if (part >= total) return genSchemeTask();
+    const res = (part * 100) / total;
+    if (!Number.isInteger(res)) return genSchemeTask();
+    schemeAns = res;
+    taskEl.innerText = `В классе ${total} учеников, из них ${part} человек получили пятёрки за контрольную. Сколько процентов учеников получили пятёрки?`;
+    solEl.innerHTML = `
+      <div class="solution-title">📖 Подробное решение (Схема 3: Доля в процентах)</div>
+      <div class="sol-step"><strong>Шаг 1. Записываем отношение отличников ко всему классу:</strong><br>
+      Пятёрки получили <b>${part}</b> из <b>${total}</b> учеников — это дробь <b>${part}/${total}</b>.</div>
+      <div class="sol-step"><strong>Шаг 2. Переводим дробь в проценты (умножаем на 100%):</strong><br>
+      (${part} : ${total}) · 100% = (${part} · 100) : ${total} = ${part * 100} : ${total} = <b>${res}%</b>.</div>
+      <div class="sol-answer">✅ Ответ: ${res}%.</div>
+    `;
+  }
+}
+
+function checkScheme() {
+  const val = Number(document.getElementById('scheme-in').value);
+  const fb = document.getElementById('scheme-fb');
+  if (val === schemeAns) {
+    fb.innerHTML = `<span class="ok">✅ Верно! Ответ: ${schemeAns}. Можешь открыть полное решение, чтобы сверить оформление.</span>`;
+  } else {
+    fb.innerHTML = `<span class="err">❌ Неверно. Нажми кнопку «Полное решение», чтобы увидеть пошаговый разбор!</span>`;
+  }
+}
+
+// MODULE 4: BATTLE TRAINER
+let battleLvl = 1;
+let battleAns = 0;
+let streak = 0;
+
+function setBattleLvl(lvl, btn) {
+  battleLvl = lvl;
+  document.querySelectorAll('#mod-3 .scheme-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  genBattle();
+}
+
+function genBattle() {
+  document.getElementById('battle-in').value = '';
+  document.getElementById('battle-fb').innerHTML = '';
+  document.getElementById('battle-hint').style.display = 'none';
+  document.getElementById('victory-banner').style.display = 'none';
+  const sol = document.getElementById('sol-mod3');
+  sol.classList.remove('visible');
+
+  if (battleLvl === 1) {
+    const k = [2, 3, 4, 5][Math.floor(Math.random() * 4)];
+    const a = [3, 4, 5, 6][Math.floor(Math.random() * 4)];
+    const b = [7, 8, 9, 11][Math.floor(Math.random() * 4)];
+    battleAns = b * k;
+    document.getElementById('battle-q').innerText = `Реши пропорцию:  ${a} : ${b} = ${a * k} : x`;
+    document.getElementById('hint-text').innerText = `Перемножь средние члены пропорции (${b} и ${a * k}) и раздели на крайний известный член (${a}).`;
+    sol.innerHTML = `
+      <div class="solution-title">📖 Подробное решение пропорции ${a} : ${b} = ${a * k} : x</div>
+      <div class="sol-step"><strong>Шаг 1. Применяем правило пропорции:</strong><br>
+      Произведение крайних членов равно произведению средних: <b>${a} · x = ${b} · ${a * k}</b>.</div>
+      <div class="sol-step"><strong>Шаг 2. Вычисляем произведение справа:</strong><br>
+      ${b} · ${a * k} = <b>${b * a * k}</b>.</div>
+      <div class="sol-step"><strong>Шаг 3. Находим x:</strong><br>
+      x = ${b * a * k} : ${a} = <b>${battleAns}</b>.</div>
+      <div class="sol-answer">✅ Ответ: x = ${battleAns}.</div>
+    `;
+  } else if (battleLvl === 2) {
+    const sum = [1600, 2000, 2400, 3200][Math.floor(Math.random() * 4)];
+    const pct = [15, 25, 30][Math.floor(Math.random() * 3)];
+    const disc = (sum / 100) * pct;
+    battleAns = sum - disc;
+    document.getElementById('battle-q').innerText = `Рюкзак стоил ${sum} руб. По промокоду дали скидку ${pct}%. Сколько рублей нужно заплатить за рюкзак?`;
+    document.getElementById('hint-text').innerText = `Сначала найди 1% (раздели ${sum} на 100), умножь на ${pct} — получишь скидку в рублях, а затем вычти её из ${sum}.`;
+    sol.innerHTML = `
+      <div class="solution-title">📖 Подробное решение задачи на скидку</div>
+      <div class="sol-step"><strong>Шаг 1. Находим 1% от стоимости рюкзака:</strong><br>
+      ${sum} : 100 = <b>${sum / 100} рублей</b>.</div>
+      <div class="sol-step"><strong>Шаг 2. Вычисляем размер скидки (${pct}%):</strong><br>
+      ${sum / 100} · ${pct} = <b>${disc} рублей</b>.</div>
+      <div class="sol-step"><strong>Шаг 3. Находим итоговую цену к оплате:</strong><br>
+      ${sum} − ${disc} = <b>${battleAns} рублей</b>.</div>
+      <div class="sol-answer">✅ Ответ: ${battleAns} рублей.</div>
+    `;
+  } else {
+    const orig = [1200, 1500, 2000, 2500][Math.floor(Math.random() * 4)];
+    const pct = [20, 25][Math.floor(Math.random() * 2)];
+    const rem = 100 - pct;
+    const now = (orig * rem) / 100;
+    battleAns = orig;
+    document.getElementById('battle-q').innerText = `После уценки на ${pct}% самокат стал стоить ${now} руб. Какой была его первоначальная цена?`;
+    document.getElementById('hint-text').innerText = `Новая цена ${now} руб. — это не 100%, а (100% − ${pct}%) = ${rem}%. Раздели ${now} на ${rem}, чтобы найти 1%, и умножь на 100.`;
+    sol.innerHTML = `
+      <div class="solution-title">📖 Подробное решение задачи на обратные проценты</div>
+      <div class="sol-step"><strong>Шаг 1. Определяем, сколько процентов составляет новая цена:</strong><br>
+      100% − ${pct}% = <b>${rem}%</b> от первоначальной цены.</div>
+      <div class="sol-step"><strong>Шаг 2. Находим, сколько рублей приходится на 1%:</strong><br>
+      ${now} : ${rem} = <b>${now / rem} рублей</b>.</div>
+      <div class="sol-step"><strong>Шаг 3. Находим 100% (первоначальную цену):</strong><br>
+      ${now / rem} · 100 = <b>${orig} рублей</b>.</div>
+      <div class="sol-answer">✅ Ответ: ${orig} рублей.</div>
+    `;
+  }
+}
+
+function toggleHint() {
+  const h = document.getElementById('battle-hint');
+  h.style.display = h.style.display === 'block' ? 'none' : 'block';
+}
+
+function checkBattle() {
+  const val = Number(document.getElementById('battle-in').value);
+  const fb = document.getElementById('battle-fb');
+  if (val === battleAns) {
+    streak++;
+    document.getElementById('streak-val').innerText = streak;
+    fb.innerHTML = `<span class="ok">🎉 Браво! Верный ответ: ${battleAns}.</span>`;
+    document.getElementById('victory-banner').style.display = 'block';
+  } else {
+    streak = 0;
+    document.getElementById('streak-val').innerText = streak;
+    fb.innerHTML = `<span class="err">❌ Ошибка. Нажми «Подсказка» или «Подробное решение», чтобы разобраться!</span>`;
+  }
+}
+
+// Contacts & Copy
+function copyMaxPhone() {
+  navigator.clipboard.writeText('+7-922-208-83-39');
+  const t = document.getElementById('copy-toast');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+function copyMaxPhoneModal() {
+  navigator.clipboard.writeText('+7-922-208-83-39');
+  const t = document.getElementById('copy-toast-modal');
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+function openModal() { document.getElementById('contact-modal').style.display = 'flex'; }
+function closeModal() { document.getElementById('contact-modal').style.display = 'none'; }
+
+// Init
+genProp();
+renderDetector();
+genSchemeTask();
+genBattle();
+</script>
+</body>
+</html>

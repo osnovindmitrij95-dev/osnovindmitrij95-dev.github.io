@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Успеем ли на электричку? — Дмитрий Основин (к.т.н.)</title>
+<style>
+  :root {
+    --bg: #0b132b;
+    --bg-grid: rgba(56, 189, 248, 0.06);
+    --card: #111d3a;
+    --card-border: #1e335c;
+    --primary: #38bdf8;
+    --accent: #f97316;
+    --success: #10b981;
+    --danger: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+    border: 1px solid #2563eb;
+    border-radius: 16px;
+    padding: 20px 26px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .brand-tag {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .header h1 { font-size: 24px; font-weight: 800; color: #fff; }
+  .header p { font-size: 14px; color: var(--muted); }
+  .author-badge {
+    background: rgba(249, 115, 22, 0.12);
+    border: 1px solid rgba(249, 115, 22, 0.45);
+    padding: 10px 16px;
+    border-radius: 12px;
+    text-align: right;
+  }
+  .author-badge .name { font-weight: 700; color: #fff; font-size: 15px; }
+  .author-badge .deg { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--card-border);
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { border-color: var(--primary); color: #fff; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  }
+  .card-title {
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+
+  /* Presets */
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .preset-btn {
+    background: #17274d;
+    border: 1px solid #2a437a;
+    color: #e2e8f0;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .preset-btn:hover { background: #1e3a8a; border-color: var(--primary); }
+
+  /* Controls grid */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .control-box {
+    background: #0d1730;
+    border: 1px solid #1e335c;
+    padding: 14px 16px;
+    border-radius: 12px;
+  }
+  .control-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .control-val { color: var(--accent); font-weight: 800; font-size: 16px; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  /* DUAL RACE TRACK */
+  .race-arena {
+    background: #080f21;
+    border: 2px solid #233b6e;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .race-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .clock-badge {
+    background: #132244;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 8px;
+  }
+  .race-status-pill {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.15);
+    color: #e2e8f0;
+  }
+  .lane-wrapper {
+    position: relative;
+    padding: 8px 0;
+  }
+  .lane-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #cbd5e1;
+  }
+  .track-bar {
+    position: relative;
+    height: 54px;
+    background: #101c38;
+    border-radius: 10px;
+    border: 1px solid #1e335c;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+  }
+  .track-road {
+    position: absolute;
+    left: 24px;
+    right: 68px;
+    top: 50%;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, #38bdf8 0, #38bdf8 12px, transparent 12px, transparent 22px);
+    transform: translateY(-50%);
+    opacity: 0.45;
+  }
+  .track-rail {
+    position: absolute;
+    left: 24px;
+    right: 68px;
+    top: 50%;
+    height: 6px;
+    border-top: 2px solid #f97316;
+    border-bottom: 2px solid #f97316;
+    background: repeating-linear-gradient(90deg, #94a3b8 0, #94a3b8 4px, transparent 4px, transparent 14px);
+    transform: translateY(-50%);
+    opacity: 0.65;
+  }
+  .station-goal {
+    position: absolute;
+    right: 8px;
+    top: 6px;
+    bottom: 6px;
+    width: 54px;
+    background: linear-gradient(180deg, #1e3a8a, #172554);
+    border: 1px solid #60a5fa;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    z-index: 2;
+  }
+  .runner-sprite {
+    position: absolute;
+    left: 14px;
+    font-size: 30px;
+    transition: left 0.05s linear;
+    z-index: 3;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+    user-select: none;
+  }
+  .runner-tag {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0284c7;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .train-tag { background: #ea580c; }
+
+  .race-controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+    transition: transform 0.15s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); }
+  .btn-secondary {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { border-color: var(--primary); }
+
+  /* Telemetry cards */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .stat-box {
+    background: #0d1730;
+    border: 1px solid #1e335c;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .stat-value { font-size: 20px; font-weight: 800; color: var(--primary); }
+
+  /* Step-by-step box */
+  .breakdown-box {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 14px;
+    display: none;
+  }
+  .breakdown-box.visible { display: block; }
+
+  /* Decimal hours scale */
+  .scale-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .scale-item {
+    background: #0d1730;
+    border: 1px solid #1e335c;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .scale-item b { color: var(--accent); display: block; font-size: 15px; }
+
+  /* Trainer Quiz Section */
+  .quiz-levels { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .lvl-btn {
+    background: #0d1730;
+    border: 1px solid #1e335c;
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .lvl-btn.active { border-color: var(--accent); color: #fff; background: rgba(249,115,22,0.18); }
+
+  .task-box {
+    background: #0b142b;
+    border: 1px solid #2563eb;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .task-text { font-size: 17px; font-weight: 600; margin-bottom: 16px; color: #fff; }
+  .answer-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .answer-input {
+    background: #132244;
+    border: 2px solid #334155;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    width: 180px;
+  }
+  .answer-input:focus { outline: none; border-color: var(--primary); }
+  .choice-btns { display: flex; gap: 10px; }
+  .choice-btn {
+    background: #132244;
+    border: 2px solid #334155;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .choice-btn.selected { border-color: var(--primary); background: #1e3a8a; }
+
+  .hint-panel {
+    margin-top: 14px;
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 4px solid var(--primary);
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    display: none;
+  }
+  .hint-panel.visible { display: block; }
+  .hint-title { font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+
+  /* Victory Promo Banner */
+  .victory-promo {
+    margin-top: 18px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(37, 99, 235, 0.2));
+    border: 1px solid var(--success);
+    border-radius: 14px;
+    padding: 18px;
+    display: none;
+  }
+  .victory-promo.visible { display: block; }
+  .promo-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .btn-tg {
+    background: #0284c7; color: #fff; text-decoration: none;
+    padding: 10px 16px; border-radius: 9px; font-weight: 700; font-size: 14px;
+  }
+  .btn-wa {
+    background: #16a34a; color: #fff; text-decoration: none;
+    padding: 10px 16px; border-radius: 9px; font-weight: 700; font-size: 14px;
+  }
+
+  /* Footer Business Card */
+  .footer-card {
+    background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    border: 1px solid #4f46e5;
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+  }
+  .footer-info h3 { font-size: 19px; color: #fff; margin-bottom: 4px; }
+  .footer-info p { font-size: 14px; color: #cbd5e1; max-width: 540px; }
+  .contact-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn-copy {
+    background: #334155; color: #fff; border: 1px solid #64748b;
+    padding: 10px 16px; border-radius: 9px; font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+
+  /* Floating Widget */
+  .float-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    border: none;
+    padding: 13px 18px;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.5);
+    z-index: 100;
+  }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #111d3a; border: 1px solid var(--primary); border-radius: 16px;
+    padding: 24px; max-width: 440px; width: 100%; position: relative;
+  }
+  .close-modal {
+    position: absolute; right: 14px; top: 12px; background: none; border: none;
+    color: var(--muted); font-size: 22px; cursor: pointer;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="brand-tag">Математика с Дмитрием Основиным • 6 класс</div>
+      <h1>🚆 Гонка со временем: успеем ли на электричку?</h1>
+      <p>Интерактивный диспетчерский пульт: скорость, время и перевод десятых долей часа в минуты</p>
+    </div>
+    <div class="author-badge">
+      <div class="name">Основин Дмитрий Иванович</div>
+      <div class="deg">Кандидат технических наук (Ph.D.)</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('sim', this)">🏁 1. Гонка с электричкой (Симулятор)</button>
+    <button class="tab-btn" onclick="switchTab('quiz', this)">⚡ 2. Боевой тренажёр задач (3 уровня)</button>
+  </div>
+
+  <!-- TAB 1: SIMULATOR -->
+  <div id="tab-sim">
+    <div class="card">
+      <div class="card-title">🎛 Диспетчерский пульт: Саша против электрички</div>
+      <div class="card-sub">Выставь параметры и нажми «Запустить гонку» — посмотри, кто первым прибудет на станцию!</div>
+
+      <div class="presets">
+        <button class="preset-btn" onclick="applyPreset(4.5, 5.0, 50)">📘 Задача с урока (4,5 км • 5 км/ч • 50 мин)</button>
+        <button class="preset-btn" onclick="applyPreset(4.5, 6.0, 50)">🏃 Если Саша побежит (4,5 км • 6 км/ч • 50 мин)</button>
+        <button class="preset-btn" onclick="applyPreset(3.0, 4.0, 45)">⚖️ Ровно впритык (3 км • 4 км/ч • 45 мин)</button>
+        <button class="preset-btn" onclick="applyPreset(6.0, 5.0, 65)">🔥 Опасный отрыв (6 км • 5 км/ч • 65 мин)</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-box">
+          <div class="control-header">
+            <span>🛣 Расстояние до станции (S):</span>
+            <span class="control-val" id="val-s">4.5 км</span>
+          </div>
+          <input type="range" id="slider-s" min="1" max="10" step="0.5" value="4.5" oninput="updateSim()">
+        </div>
+        <div class="control-box">
+          <div class="control-header">
+            <span>🏃 Скорость Саши (v):</span>
+            <span class="control-val" id="val-v">5.0 км/ч</span>
+          </div>
+          <input type="range" id="slider-v" min="2" max="10" step="0.5" value="5.0" oninput="updateSim()">
+        </div>
+        <div class="control-box">
+          <div class="control-header">
+            <span>⏱ До прибытия поезда на станцию:</span>
+            <span class="control-val" id="val-t">50 мин</span>
+          </div>
+          <input type="range" id="slider-t" min="15" max="120" step="5" value="50" oninput="updateSim()">
+        </div>
+      </div>
+
+      <!-- DUAL RACE ARENA -->
+      <div class="race-arena">
+        <div class="race-top-bar">
+          <div class="clock-badge" id="race-clock">⏱ Прошло в пути: 0 мин</div>
+          <div class="race-status-pill" id="race-banner">Готов к старту! Нажми «Запустить гонку»</div>
+        </div>
+
+        <!-- LANE 1: SASHA -->
+        <div class="lane-wrapper">
+          <div class="lane-label">
+            <span>🏡 Дорожка 1: Саша идёт от дачи (<span id="sasha-dist-live">0.00</span> / <span id="sasha-total-lbl">4.5</span> км)</span>
+            <span id="sasha-eta-lbl">Нужно: 54 мин</span>
+          </div>
+          <div class="track-bar" id="track-sasha">
+            <div class="track-road"></div>
+            <div class="runner-sprite" id="sprite-sasha">
+              <div class="runner-tag" id="tag-sasha">Саша</div>
+              🏃
+            </div>
+            <div class="station-goal">🚉<span>СТАНЦИЯ</span></div>
+          </div>
+        </div>
+
+        <!-- LANE 2: TRAIN -->
+        <div class="lane-wrapper">
+          <div class="lane-label">
+            <span>🛤 Дорожка 2: Электричка мчится к станции</span>
+            <span id="train-eta-lbl">Прибудет через: 50 мин</span>
+          </div>
+          <div class="track-bar" id="track-train">
+            <div class="track-rail"></div>
+            <div class="runner-sprite" id="sprite-train">
+              <div class="runner-tag train-tag" id="tag-train">Поезд</div>
+              🚆
+            </div>
+            <div class="station-goal">🚉<span>СТАНЦИЯ</span></div>
+          </div>
+        </div>
+
+        <div class="race-controls">
+          <button class="btn-primary" id="btn-start-race" onclick="startRace()">▶ Запустить гонку</button>
+          <button class="btn-secondary" onclick="resetRace()">↺ На старт</button>
+          <button class="btn-secondary" onclick="toggleBreakdown()">🔓 Показать / скрыть пошаговый разбор</button>
+        </div>
+      </div>
+
+      <!-- TELEMETRY -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Время Саши (в часах)</div>
+          <div class="stat-value" id="stat-hours">0.90 ч</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Время Саши (в минутах)</div>
+          <div class="stat-value" id="stat-mins">54 мин</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Запас времени до поезда</div>
+          <div class="stat-value" id="stat-limit">50 мин</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Итог гонки</div>
+          <div class="stat-value" id="stat-verdict" style="color: var(--danger);">Опоздает на 4 мин</div>
+        </div>
+      </div>
+
+      <!-- BREAKDOWN -->
+      <div class="breakdown-box" id="breakdown-box">
+        <div style="font-weight: 800; color: var(--success); margin-bottom: 6px;">📐 Инженерный расчёт задачи:</div>
+        <div id="breakdown-text"></div>
+      </div>
+    </div>
+
+    <!-- HELPER SCALE -->
+    <div class="card">
+      <div class="card-title">💡 Шпаргалка инженера: как переводить десятые доли часа в минуты</div>
+      <div class="card-sub">Главная ловушка 6 класса: <b>0,9 часа — это НЕ 90 минут!</b> В одном часе 60 минут, поэтому 0,1 часа = 60 : 10 = 6 минут.</div>
+      <div class="scale-grid">
+        <div class="scale-item">0,1 ч<b>6 мин</b></div>
+        <div class="scale-item">0,2 ч<b>12 мин</b></div>
+        <div class="scale-item">0,25 ч<b>15 мин</b></div>
+        <div class="scale-item">0,3 ч<b>18 мин</b></div>
+        <div class="scale-item">0,5 ч<b>30 мин</b></div>
+        <div class="scale-item">0,75 ч<b>45 мин</b></div>
+        <div class="scale-item">0,8 ч<b>48 мин</b></div>
+        <div class="scale-item">0,9 ч<b>54 мин</b></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: QUIZ TRAINER -->
+  <div id="tab-quiz" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div class="card-title" style="margin:0;">⚡ Боевой тренажёр: задачи на движение</div>
+        <div style="background:#132244; border:1px solid var(--accent); padding:6px 14px; border-radius:10px; font-weight:800;">
+          🏆 Серия побед: <span id="streak-count" style="color:var(--accent);">0</span>
+        </div>
+      </div>
+
+      <div class="quiz-levels">
+        <button class="lvl-btn active" onclick="setLevel(1, this)">Уровень 1 • База (Успеет / Не успеет)</button>
+        <button class="lvl-btn" onclick="setLevel(2, this)">Уровень 2 • Точный расчёт (На сколько минут?)</button>
+        <button class="lvl-btn" onclick="setLevel(3, this)">Уровень 3 • Профи (Минимальная скорость)</button>
+      </div>
+
+      <div class="task-box">
+        <div class="task-text" id="quiz-question">Загрузка задачи...</div>
+
+        <div id="quiz-input-area" class="answer-row"></div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button class="btn-primary" onclick="checkQuizAnswer()">✔ Проверить ответ</button>
+          <button class="btn-secondary" onclick="toggleHint()">💡 Подсказка от Основина Дмитрия Ивановича (к.т.н.)</button>
+          <button class="btn-secondary" onclick="generateTask()">➡ Следующая задача</button>
+        </div>
+
+        <div id="quiz-feedback" style="margin-top:14px; font-weight:700; font-size:15px;"></div>
+
+        <div class="hint-panel" id="quiz-hint">
+          <div class="hint-title">Подсказка от Основина Дмитрия Ивановича (к.т.н.):</div>
+          <div id="quiz-hint-text"></div>
+        </div>
+      </div>
+
+      <!-- VICTORY PROMO -->
+      <div class="victory-promo" id="victory-promo">
+        <div style="font-size:17px; font-weight:800; color:#fff; margin-bottom:4px;">🏆 Отличная работа! Проект «Математика с Дмитрием Основиным»</div>
+        <div style="font-size:14px; color:#e2e8f0;">Хотите, чтобы ребёнок решал такие задачи легко, без зубрёжки и страха перед контрольными? Записывайтесь на индивидуальную диагностику!</div>
+        <div class="promo-btns">
+          <a href="https://t.me/Dimaa_on" target="_blank" class="btn-tg">✈ Написать в Telegram (@Dimaa_on)</a>
+          <a href="https://wa.me/79222088339" target="_blank" class="btn-wa">💬 Написать в WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER BUSINESS CARD -->
+  <div class="footer-card">
+    <div class="footer-info">
+      <h3>Математика с Дмитрием Основиным • Кандидат технических наук (Ph.D.)</h3>
+      <p>Индивидуальные занятия по математике для 5–11 классов, подготовка к ВПР, ОГЭ и ЕГЭ. Понятные объяснения на примерах из реальной жизни и инженерии.</p>
+    </div>
+    <div class="contact-actions">
+      <a href="https://t.me/Dimaa_on" target="_blank" class="btn-tg">✈ Telegram</a>
+      <a href="https://wa.me/79222088339" target="_blank" class="btn-wa">💬 WhatsApp</a>
+      <button class="btn-copy" onclick="copyPhone(this)">📋 Скопировать номер для MAX (+7-922-208-83-39)</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- FLOATING BUTTON -->
+<button class="float-btn" onclick="openModal()">💬 Задать вопрос преподавателю</button>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="contact-modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <button class="close-modal" onclick="closeModal()">×</button>
+    <div class="brand-tag">Прямая связь с репетитором</div>
+    <h3 style="margin-bottom:8px;">Основин Дмитрий Иванович</h3>
+    <p style="font-size:14px; color:#cbd5e1; margin-bottom:16px;">Кандидат технических наук (Ph.D.). Помогу закрыть пробелы в математике и полюбить предмет.</p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <a href="https://t.me/Dimaa_on" target="_blank" class="btn-tg" style="text-align:center;">✈ Написать в Telegram (@Dimaa_on)</a>
+      <a href="https://wa.me/79222088339" target="_blank" class="btn-wa" style="text-align:center;">💬 Написать в WhatsApp</a>
+      <button class="btn-copy" onclick="copyPhone(this)">📋 Скопировать номер для MAX (+7-922-208-83-39)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let raceAnim = null;
+  let currentLevel = 1;
+  let currentTask = null;
+  let selectedChoice = null;
+  let streak = 0;
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-sim').classList.toggle('hidden', tab !== 'sim');
+    document.getElementById('tab-quiz').classList.toggle('hidden', tab !== 'quiz');
+  }
+
+  function applyPreset(s, v, t) {
+    document.getElementById('slider-s').value = s;
+    document.getElementById('slider-v').value = v;
+    document.getElementById('slider-t').value = t;
+    updateSim();
+  }
+
+  function updateSim() {
+    resetRace();
+    const s = parseFloat(document.getElementById('slider-s').value);
+    const v = parseFloat(document.getElementById('slider-v').value);
+    const tTrain = parseInt(document.getElementById('slider-t').value);
+
+    document.getElementById('val-s').textContent = s.toFixed(1) + ' км';
+    document.getElementById('val-v').textContent = v.toFixed(1) + ' км/ч';
+    document.getElementById('val-t').textContent = tTrain + ' мин';
+
+    const tHours = s / v;
+    const tSasha = Math.round(tHours * 60 * 10) / 10;
+
+    document.getElementById('sasha-total-lbl').textContent = s.toFixed(1);
+    document.getElementById('sasha-eta-lbl').textContent = 'Нужно: ' + tSasha + ' мин';
+    document.getElementById('train-eta-lbl').textContent = 'Прибудет через: ' + tTrain + ' мин';
+
+    document.getElementById('stat-hours').textContent = tHours.toFixed(2) + ' ч';
+    document.getElementById('stat-mins').textContent = tSasha + ' мин';
+    document.getElementById('stat-limit').textContent = tTrain + ' мин';
+
+    const diff = Math.round((tSasha - tTrain) * 10) / 10;
+    const verdictEl = document.getElementById('stat-verdict');
+    if (diff < 0) {
+      verdictEl.textContent = 'Успеет! Запас ' + Math.abs(diff) + ' мин';
+      verdictEl.style.color = 'var(--success)';
+    } else if (diff === 0) {
+      verdictEl.textContent = 'Ровно в секунду!';
+      verdictEl.style.color = 'var(--primary)';
+    } else {
+      verdictEl.textContent = 'Опоздает на ' + diff + ' мин';
+      verdictEl.style.color = 'var(--danger)';
+    }
+
+    document.getElementById('breakdown-text').innerHTML = `
+      <b>Шаг 1.</b> Находим время Саши в часах: <code>t = S : v = ${s} : ${v} = ${tHours.toFixed(2)} ч</code>.<br>
+      <b>Шаг 2.</b> Переводим часы в минуты (умножаем на 60): <code>${tHours.toFixed(2)} · 60 = ${tSasha} мин</code>.<br>
+      <b>Шаг 3.</b> Сравниваем с временем прибытия электрички (<code>${tTrain} мин</code>):
+      ${diff < 0 ? `<span style="color:var(--success);font-weight:700;">Саша придёт на станцию на ${Math.abs(diff)} мин раньше поезда!</span>` :
+        diff === 0 ? `<span style="color:var(--primary);font-weight:700;">Саша и поезд прибудут на станцию одновременно!</span>` :
+        `<span style="color:var(--danger);font-weight:700;">Поезд приедет раньше, Саша опоздает на ${diff} мин.</span>`}
+    `;
+  }
+
+  function resetRace() {
+    if (raceAnim) cancelAnimationFrame(raceAnim);
+    raceAnim = null;
+    document.getElementById('sprite-sasha').style.left = '14px';
+    document.getElementById('sprite-train').style.left = '14px';
+    document.getElementById('race-clock').textContent = '⏱ Прошло в пути: 0 мин';
+    document.getElementById('sasha-dist-live').textContent = '0.00';
+    const banner = document.getElementById('race-banner');
+    banner.textContent = 'Готов к старту! Нажми «Запустить гонку»';
+    banner.style.background = 'rgba(148, 163, 184, 0.15)';
+    banner.style.color = '#e2e8f0';
+  }
+
+  function startRace() {
+    resetRace();
+    const s = parseFloat(document.getElementById('slider-s').value);
+    const v = parseFloat(document.getElementById('slider-v').value);
+    const tTrain = parseInt(document.getElementById('slider-t').value);
+    const tSasha = (s / v) * 60;
+    const maxTime = Math.max(tSasha, tTrain);
+
+    const trackWidth = document.getElementById('track-sasha').clientWidth - 96;
+    const durationMs = 4500;
+    const startTime = performance.now();
+
+    const banner = document.getElementById('race-banner');
+    banner.textContent = '🔥 Гонка идёт! Кто первым доберётся до станции?';
+    banner.style.background = 'rgba(249, 115, 22, 0.25)';
+    banner.style.color = '#fdba74';
+
+    function step(now) {
+      const elapsed = now - startTime;
+      const ratio = Math.min(elapsed / durationMs, 1);
+      const simMinutes = ratio * maxTime;
+
+      document.getElementById('race-clock').textContent = '⏱ Прошло в пути: ' + Math.round(simMinutes) + ' мин';
+
+      const pSasha = Math.min(simMinutes / tSasha, 1);
+      const pTrain = Math.min(simMinutes / tTrain, 1);
+
+      document.getElementById('sprite-sasha').style.left = (14 + pSasha * trackWidth) + 'px';
+      document.getElementById('sprite-train').style.left = (14 + pTrain * trackWidth) + 'px';
+      document.getElementById('sasha-dist-live').textContent = (pSasha * s).toFixed(2);
+
+      if (ratio < 1) {
+        raceAnim = requestAnimationFrame(step);
+      } else {
+        const diff = Math.round((tSasha - tTrain) * 10) / 10;
+        if (diff < 0) {
+          banner.textContent = '🎉 ФИНИШ! Саша обогнал электричку и успел с запасом ' + Math.abs(diff) + ' мин!';
+          banner.style.background = 'rgba(16, 185, 129, 0.25)';
+          banner.style.color = '#6ee7b7';
+        } else if (diff === 0) {
+          banner.textContent = '⚡ НИЧЬЯ! Саша вбежал на платформу ровно в момент прибытия поезда!';
+          banner.style.background = 'rgba(56, 189, 248, 0.25)';
+          banner.style.color = '#7dd3fc';
+        } else {
+          banner.textContent = '🚆 ФИНИШ! Электричка приехала первой. Саша опоздал на ' + diff + ' мин.';
+          banner.style.background = 'rgba(239, 68, 68, 0.25)';
+          banner.style.color = '#fca5a5';
+        }
+      }
+    }
+    raceAnim = requestAnimationFrame(step);
+  }
+
+  function toggleBreakdown() {
+    document.getElementById('breakdown-box').classList.toggle('visible');
+  }
+
+  /* QUIZ LOGIC */
+  function setLevel(lvl, btn) {
+    currentLevel = lvl;
+    document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    generateTask();
+  }
+
+  function generateTask() {
+    selectedChoice = null;
+    document.getElementById('quiz-feedback').textContent = '';
+    document.getElementById('quiz-hint').classList.remove('visible');
+    document.getElementById('victory-promo').classList.remove('visible');
+
+    const scenarios = [
+      { s: 4.5, v: 5, t: 50 },
+      { s: 3.6, v: 4, t: 60 },
+      { s: 6.0, v: 5, t: 65 },
+      { s: 2.4, v: 4, t: 40 },
+      { s: 4.8, v: 6, t: 45 },
+      { s: 3.0, v: 5, t: 40 },
+      { s: 5.4, v: 6, t: 50 },
+      { s: 4.2, v: 6, t: 45 }
+    ];
+    const item = scenarios[Math.floor(Math.random() * scenarios.length)];
+    const tSasha = Math.round((item.s / item.v) * 60);
+    const diff = Math.abs(tSasha - item.t);
+    const onTime = tSasha <= item.t;
+
+    const inputArea = document.getElementById('quiz-input-area');
+
+    if (currentLevel === 1) {
+      currentTask = {
+        type: 'choice',
+        ans: onTime ? 'yes' : 'no',
+        hint: `Раздели расстояние ${item.s} км на скорость ${item.v} км/ч, чтобы получить время в часах, затем умножь результат на 60 минут и сравни с ${item.t} мин.`
+      };
+      document.getElementById('quiz-question').textContent =
+        `До станции от дачи ${item.s} км. Саша идёт со скоростью ${item.v} км/ч. Успеет ли он на электричку, если до её отправления осталось ${item.t} минут?`;
+      inputArea.innerHTML = `
+        <div class="choice-btns">
+          <button class="choice-btn" onclick="selectChoice('yes', this)">✅ Да, успеет</button>
+          <button class="choice-btn" onclick="selectChoice('no', this)">❌ Нет, опоздает</button>
+        </div>
+      `;
+    } else if (currentLevel === 2) {
+      const safeItem = diff === 0 ? { s: 4.5, v: 5, t: 50 } : item;
+      const ts = Math.round((safeItem.s / safeItem.v) * 60);
+      const d = Math.abs(ts - safeItem.t);
+      currentTask = {
+        type: 'number',
+        ans: d,
+        hint: `Время Саши в пути: (${safeItem.s} : ${safeItem.v}) · 60 = ${ts} мин. Теперь найди разницу между ${ts} мин и ${safeItem.t} мин.`
+      };
+      document.getElementById('quiz-question').textContent =
+        `Расстояние до станции ${safeItem.s} км, скорость Саши ${safeItem.v} км/ч, до отправления электрички ${safeItem.t} минут. На сколько минут Саша придёт раньше или опоздает? (Введи только число минут)`;
+      inputArea.innerHTML = `<input type="number" id="quiz-num-input" class="answer-input" placeholder="Минуты...">`;
+    } else {
+      const proCases = [
+        { s: 4.5, t: 45, vMin: 6 },
+        { s: 3.0, t: 36, vMin: 5 },
+        { s: 4.0, t: 48, vMin: 5 },
+        { s: 3.5, t: 42, vMin: 5 },
+        { s: 6.0, t: 45, vMin: 8 },
+        { s: 4.2, t: 42, vMin: 6 }
+      ];
+      const p = proCases[Math.floor(Math.random() * proCases.length)];
+      currentTask = {
+        type: 'number',
+        ans: p.vMin,
+        hint: `Переведи ${p.t} минут в часы: ${p.t} : 60 = ${p.t / 60} ч. Затем раздели расстояние ${p.s} км на это время в часах!`
+      };
+      document.getElementById('quiz-question').textContent =
+        `Уровень ПРОФИ: До станции ${p.s} км, а до отправления поезда осталось ровно ${p.t} минут. С какой минимальной скоростью (в км/ч) должен идти Саша, чтобы успеть?`;
+      inputArea.innerHTML = `<input type="number" step="0.1" id="quiz-num-input" class="answer-input" placeholder="км/ч...">`;
+    }
+    document.getElementById('quiz-hint-text').textContent = currentTask.hint;
+  }
+
+  function selectChoice(val, btn) {
+    selectedChoice = val;
+    document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function checkQuizAnswer() {
+    const fb = document.getElementById('quiz-feedback');
+    let isCorrect = false;
+
+    if (currentTask.type === 'choice') {
+      if (!selectedChoice) {
+        fb.innerHTML = '<span style="color:var(--accent);">Выбери один из вариантов ответа выше!</span>';
+        return;
+      }
+      isCorrect = selectedChoice === currentTask.ans;
+    } else {
+      const val = parseFloat(document.getElementById('quiz-num-input').value);
+      if (isNaN(val)) {
+        fb.innerHTML = '<span style="color:var(--accent);">Введи число в поле ответа!</span>';
+        return;
+      }
+      isCorrect = Math.abs(val - currentTask.ans) < 0.05;
+    }
+
+    if (isCorrect) {
+      streak++;
+      document.getElementById('streak-count').textContent = streak;
+      fb.innerHTML = '<span style="color:var(--success);">✅ Верно! Отличный расчёт!</span>';
+      document.getElementById('victory-promo').classList.add('visible');
+    } else {
+      streak = 0;
+      document.getElementById('streak-count').textContent = streak;
+      fb.innerHTML = '<span style="color:var(--danger);">❌ Пока мимо. Нажми на подсказку от Дмитрия Ивановича и попробуй ещё раз!</span>';
+    }
+  }
+
+  function toggleHint() {
+    document.getElementById('quiz-hint').classList.toggle('visible');
+  }
+
+  function copyPhone(btn) {
+    navigator.clipboard.writeText('+7-922-208-83-39');
+    const old = btn.textContent;
+    btn.textContent = '✅ Скопировано!';
+    setTimeout(() => { btn.textContent = old; }, 2000);
+  }
+
+  function openModal() { document.getElementById('contact-modal').classList.add('open'); }
+  function closeModal() { document.getElementById('contact-modal').classList.remove('open'); }
+
+  updateSim();
+  generateTask();
+</script>
+</body>
+</html>

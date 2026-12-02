@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лаборатория смешанных чисел — Основин Дмитрий Иванович</title>
+<style>
+  :root {
+    --bg-dark: #09111e;
+    --bg-card: #101d33;
+    --bg-panel: #152540;
+    --grid-line: rgba(56, 189, 248, 0.08);
+    --cyan: #38bdf8;
+    --orange: #f97316;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: rgba(56, 189, 248, 0.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-dark);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 1080px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 24px; margin-bottom: 20px; gap: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  .brand h1 { font-size: 21px; color: var(--cyan); letter-spacing: 0.5px; text-transform: uppercase; }
+  .brand p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+  .author-badge {
+    background: rgba(249, 115, 22, 0.14); border: 1px solid var(--orange);
+    color: #fdba74; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  }
+
+  /* Navigation Tabs */
+  .tabs {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px; margin-bottom: 20px;
+  }
+  .tab-btn {
+    background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted);
+    padding: 14px 16px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+    transition: all 0.2s; text-align: left; display: flex; align-items: center; gap: 10px;
+  }
+  .tab-btn:hover { border-color: var(--cyan); color: var(--text-main); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(16,29,51,0.95));
+    border-color: var(--cyan); color: #fff; box-shadow: 0 0 15px rgba(56,189,248,0.2);
+  }
+
+  /* Panels */
+  .module { display: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+  .module.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .module-header { border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; }
+  .module-header h2 { font-size: 20px; color: #fff; }
+  .module-header span { font-size: 13px; color: var(--cyan); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .box { background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px; }
+  .box h3 { font-size: 15px; color: var(--cyan); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* Controls */
+  .control-group { margin-bottom: 16px; }
+  .control-label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  .control-label strong { color: var(--orange); font-size: 16px; }
+  input[type="range"] { width: 100%; accent-color: var(--orange); cursor: pointer; }
+
+  .btn {
+    background: var(--cyan); color: #09111e; border: none; padding: 11px 18px;
+    border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px; transition: 0.2s;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-outline { background: transparent; border: 1px solid var(--cyan); color: var(--cyan); }
+  .btn-outline:hover { background: rgba(56,189,248,0.12); }
+
+  /* Fraction Display */
+  .frac-display {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    background: rgba(9, 17, 30, 0.75); border: 1px dashed var(--cyan);
+    border-radius: 12px; padding: 18px; margin-bottom: 18px; font-size: 26px; font-weight: 700;
+  }
+  .mixed { display: inline-flex; align-items: center; gap: 6px; }
+  .whole { font-size: 38px; color: var(--orange); }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; font-size: 22px; line-height: 1.1; }
+  .frac .num { border-bottom: 2px solid #fff; padding: 0 6px 2px; color: var(--cyan); }
+  .frac .den { padding: 2px 6px 0; color: #fff; }
+
+  /* Tanks Visualizer */
+  .tanks-area { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 12px; }
+  .tank {
+    width: 68px; border: 2px solid rgba(255,255,255,0.25); border-radius: 8px;
+    overflow: hidden; background: rgba(9,17,30,0.6); display: flex; flex-direction: column-reverse;
+  }
+  .tank-seg {
+    height: 18px; border-top: 1px solid rgba(9,17,30,0.7); transition: background 0.25s;
+  }
+  .tank-seg.filled-whole { background: var(--orange); }
+  .tank-seg.filled-part { background: var(--cyan); }
+  .tank-seg.empty { background: transparent; }
+
+  .formula-box {
+    background: rgba(9, 17, 30, 0.7); border-left: 3px solid var(--orange);
+    padding: 12px 14px; border-radius: 6px; font-size: 14px; line-height: 1.6; margin-top: 14px;
+  }
+
+  /* Donor Steps */
+  .step-cards { display: flex; flex-direction: column; gap: 12px; }
+  .step-card {
+    background: rgba(9,17,30,0.65); border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 10px; padding: 14px; opacity: 0.35; transition: 0.3s;
+  }
+  .step-card.unlocked { opacity: 1; border-color: var(--cyan); }
+  .step-card h4 { color: var(--orange); font-size: 14px; margin-bottom: 6px; }
+  .step-card p { font-size: 15px; line-height: 1.5; }
+
+  /* Trainer Quiz */
+  .level-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .lvl-btn {
+    background: rgba(9,17,30,0.7); border: 1px solid var(--border); color: var(--text-muted);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .lvl-btn.active { border-color: var(--orange); color: #fff; background: rgba(249,115,22,0.2); }
+
+  .task-board {
+    background: rgba(9,17,30,0.85); border: 1px solid var(--cyan); border-radius: 12px;
+    padding: 24px; text-align: center; margin-bottom: 16px;
+  }
+  .task-title { font-size: 13px; color: var(--cyan); text-transform: uppercase; margin-bottom: 12px; }
+  .task-expr { font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+  .answer-inputs {
+    display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 20px; flex-wrap: wrap;
+  }
+  .inp-whole {
+    width: 72px; height: 64px; font-size: 28px; text-align: center; font-weight: 700;
+    background: var(--bg-panel); border: 2px solid var(--orange); border-radius: 10px; color: #fff;
+  }
+  .inp-frac { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .inp-frac input {
+    width: 72px; height: 42px; font-size: 20px; text-align: center; font-weight: 700;
+    background: var(--bg-panel); border: 2px solid var(--cyan); border-radius: 8px; color: #fff;
+  }
+  .frac-line { width: 80px; height: 3px; background: #fff; }
+
+  .feedback {
+    margin-top: 16px; padding: 14px; border-radius: 10px; font-size: 15px; display: none;
+  }
+  .feedback.ok { display: block; background: rgba(34,197,94,0.16); border: 1px solid var(--green); color: #bbf7d0; }
+  .feedback.err { display: block; background: rgba(239,68,68,0.16); border: 1px solid var(--red); color: #fecaca; }
+
+  .stats-pill {
+    display: inline-flex; gap: 16px; background: rgba(9,17,30,0.7);
+    padding: 8px 16px; border-radius: 20px; font-size: 13px; border: 1px solid var(--border);
+  }
+
+  /* Victory Promo Banner inside Trainer */
+  .victory-promo {
+    display: none;
+    margin-top: 16px;
+    background: linear-gradient(135deg, rgba(249,115,22,0.18), rgba(16,29,51,0.95));
+    border: 1px solid var(--orange);
+    border-radius: 12px;
+    padding: 16px 18px;
+    text-align: left;
+  }
+  .victory-promo.show { display: block; animation: fadeIn 0.3s ease; }
+  .victory-promo h4 { color: #fdba74; font-size: 15px; margin-bottom: 6px; }
+  .victory-promo p { font-size: 13.5px; color: #e2e8f0; line-height: 1.45; margin-bottom: 12px; }
+  .promo-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .promo-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+    border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; transition: 0.2s;
+  }
+  .promo-tg { background: #0ea5e9; color: #fff; }
+  .promo-wa { background: #22c55e; color: #052e16; }
+  .promo-link:hover { filter: brightness(1.1); }
+
+  /* Bottom Advertising Block */
+  .ad-footer {
+    margin-top: 26px;
+    background: linear-gradient(135deg, #101d33 0%, #0c1729 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .ad-info { max-width: 640px; }
+  .ad-tag {
+    display: inline-block; font-size: 12px; font-weight: 700; color: var(--orange);
+    text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px;
+  }
+  .ad-info h3 { font-size: 20px; color: #fff; margin-bottom: 8px; }
+  .ad-info p { font-size: 14px; color: var(--text-muted); line-height: 1.55; margin-bottom: 14px; }
+  .ad-contacts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .ad-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(56,189,248,0.1); border: 1px solid var(--border);
+    color: #e2e8f0; padding: 7px 12px; border-radius: 8px; font-size: 13px;
+    text-decoration: none; font-weight: 600; transition: 0.2s;
+  }
+  .ad-chip:hover { border-color: var(--cyan); background: rgba(56,189,248,0.18); }
+  .ad-card-right {
+    background: var(--bg-panel); border: 1px solid rgba(249,115,22,0.4);
+    border-radius: 12px; padding: 16px 20px; min-width: 250px;
+  }
+  .ad-card-right .fio { font-size: 16px; font-weight: 700; color: #fff; }
+  .ad-card-right .deg { font-size: 13px; color: #fdba74; margin: 4px 0 10px; }
+  .ad-card-right .phone { font-size: 15px; font-weight: 700; color: var(--cyan); }
+
+  /* Floating Ask Button & Modal */
+  .floating-btn {
+    position: fixed; right: 20px; bottom: 20px; z-index: 900;
+    background: var(--orange); color: #fff; border: none;
+    padding: 13px 18px; border-radius: 50px; font-size: 14px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 8px 24px rgba(249,115,22,0.45); transition: 0.2s;
+  }
+  .floating-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(5, 10, 20, 0.78);
+    z-index: 1000; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--bg-card); border: 1px solid var(--cyan); border-radius: 16px;
+    max-width: 440px; width: 100%; padding: 24px; position: relative;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 16px; background: transparent; border: none;
+    color: var(--text-muted); font-size: 20px; cursor: pointer;
+  }
+  .modal-box h3 { font-size: 19px; color: #fff; margin-bottom: 8px; }
+  .modal-box p { font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px; }
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+  .modal-action-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 700;
+    text-decoration: none; border: none; cursor: pointer; transition: 0.2s;
+  }
+  .btn-tg { background: #0ea5e9; color: #fff; }
+  .btn-wa { background: #22c55e; color: #052e16; }
+  .btn-max { background: var(--bg-panel); border: 1px solid var(--cyan); color: var(--cyan); }
+  .copy-toast {
+    display: none; margin-top: 10px; text-align: center; font-size: 13px;
+    color: #86efac; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <h1>∑ Лаборатория смешанных чисел</h1>
+      <p>Интерактивный тренажёр по математике • 6 класс • Понимание без зубрёжки</p>
+    </div>
+    <div class="author-badge">Основин Дмитрий Иванович • к.т.н.</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tab1', this)">1. Конвертер баков (Перевод дробей)</button>
+    <button class="tab-btn" onclick="openTab('tab2', this)">2. Донор единицы (Ловушка вычитания)</button>
+    <button class="tab-btn" onclick="openTab('tab3', this)">3. Боевой тренажёр (Генератор задач)</button>
+  </div>
+
+  <!-- MODULE 1: VISUAL CONVERTER -->
+  <div id="tab1" class="module active">
+    <div class="module-header">
+      <span>МОДУЛЬ 01 • ВИЗУАЛИЗАЦИЯ</span>
+      <h2>Как смешанное число превращается в неправильную дробь</h2>
+    </div>
+    <div class="grid-2">
+      <div class="box">
+        <h3>Настройка параметров</h3>
+        <div class="control-group">
+          <div class="control-label"><span>Целая часть (полные баки):</span><strong id="val-w">2</strong></div>
+          <input type="range" id="inp-w" min="0" max="5" value="2" oninput="updateTanks()">
+        </div>
+        <div class="control-group">
+          <div class="control-label"><span>Числитель (доли в неполном баке):</span><strong id="val-n">3</strong></div>
+          <input type="range" id="inp-n" min="1" max="7" value="3" oninput="updateTanks()">
+        </div>
+        <div class="control-group">
+          <div class="control-label"><span>Знаменатель (на сколько частей делим 1 бак):</span><strong id="val-d">4</strong></div>
+          <input type="range" id="inp-d" min="2" max="8" value="4" oninput="updateTanks()">
+        </div>
+        <div class="formula-box" id="conv-formula"></div>
+      </div>
+
+      <div class="box">
+        <h3>Математическая модель</h3>
+        <div class="frac-display" id="conv-display"></div>
+        <p style="font-size: 13px; color: var(--text-muted); text-align: center;">
+          Каждый бак разделён на <strong id="lbl-parts" style="color:#fff">4</strong> равных отсека. Оранжевые — целые баки, синие — дробный остаток.
+        </p>
+        <div class="tanks-area" id="tanks-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 2: BORROWING ONE -->
+  <div id="tab2" class="module">
+    <div class="module-header">
+      <span>МОДУЛЬ 02 • РАЗБОР ГЛАВНОЙ ЛОВУШКИ</span>
+      <h2>Вычитание, когда дробная часть меньше вычитаемого</h2>
+    </div>
+    <div class="grid-2">
+      <div class="box">
+        <h3>Условие задачи</h3>
+        <div class="frac-display">
+          <div class="mixed"><span class="whole">5</span><div class="frac"><span class="num">1</span><span class="den">5</span></div></div>
+          <span>−</span>
+          <div class="mixed"><span class="whole">2</span><div class="frac"><span class="num">4</span><span class="den">5</span></div></div>
+          <span>= ?</span>
+        </div>
+        <p style="font-size: 14px; line-height: 1.6; color: var(--text-muted); margin-bottom: 16px;">
+          <strong style="color: var(--red);">Типичная ошибка:</strong> вычесть из 4 единицу и получить 3 целых 3/5. Так делать нельзя, потому что из 1/5 нельзя вычесть 4/5!
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-orange" onclick="nextDonorStep()">Показать следующий шаг</button>
+          <button class="btn btn-outline" onclick="resetDonor()">Сбросить</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Алгоритм «Донор единицы»</h3>
+        <div class="step-cards">
+          <div class="step-card" id="dstep-1">
+            <h4>Шаг 1. Занимаем 1 у целой части</h4>
+            <p>От числа <strong>5</strong> забираем единицу: остаётся <strong>4</strong>, а единицу представляем как дробь со знаменателем 5: <strong>1 = 5/5</strong>.</p>
+          </div>
+          <div class="step-card" id="dstep-2">
+            <h4>Шаг 2. Объединяем дробные части</h4>
+            <p>К нашей дроби <strong>1/5</strong> прибавляем занятую <strong>5/5</strong>. Получаем обновлённое число: <strong>4 целых 6/5</strong>.</p>
+          </div>
+          <div class="step-card" id="dstep-3">
+            <h4>Шаг 3. Выполняем вычитание</h4>
+            <p>Теперь вычитаем отдельно целые и числители: <strong>(4 − 2)</strong> и <strong>(6/5 − 4/5)</strong> = <strong style="color: var(--green);">2 целых 2/5</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE 3: BATTLE TRAINER -->
+  <div id="tab3" class="module">
+    <div class="module-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <span>МОДУЛЬ 03 • ПРАКТИКА НА СКОРОСТЬ И ТОЧНОСТЬ</span>
+        <h2>Тренажёр решения примеров</h2>
+      </div>
+      <div class="stats-pill">
+        <span>Решено верно: <strong id="score-ok" style="color:var(--green)">0</strong></span>
+        <span>Серия: <strong id="score-streak" style="color:var(--orange)">0</strong> 🔥</span>
+      </div>
+    </div>
+
+    <div class="level-bar">
+      <button class="lvl-btn active" onclick="setMode('to_imp', this)">Уровень 1: В неправильную дробь</button>
+      <button class="lvl-btn" onclick="setMode('sub_borrow', this)">Уровень 2: Вычитание с займом 1</button>
+      <button class="lvl-btn" onclick="setMode('mult', this)">Уровень 3: Умножение смешанных чисел</button>
+    </div>
+
+    <div class="task-board">
+      <div class="task-title" id="task-desc">Переведите смешанное число в неправильную дробь</div>
+      <div class="task-expr" id="task-expr"></div>
+
+      <div class="answer-inputs" id="ans-area"></div>
+
+      <div style="margin-top: 20px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <button class="btn btn-orange" onclick="checkAnswer()">Проверить ответ</button>
+        <button class="btn btn-outline" onclick="toggleHint()">Подсказка от Основина Дмитрия Ивановича (к.т.н.)</button>
+        <button class="btn" onclick="generateTask()">Следующий пример →</button>
+      </div>
+
+      <div id="hint-box" class="formula-box" style="display:none; text-align:left; max-width:580px; margin: 14px auto 0;"></div>
+      <div id="feedback-box" class="feedback" style="max-width:580px; margin: 14px auto 0;"></div>
+
+      <!-- Victory Promo Block -->
+      <div id="victory-promo" class="victory-promo" style="max-width:580px; margin: 14px auto 0;">
+        <h4>🏆 Отличная работа! Проект «Математика с Дмитрием Основиным»</h4>
+        <p>Хочешь так же легко щёлкать школьные темы и контрольные? Приходи на занятия — объясню любую тему простым языком!</p>
+        <div class="promo-links">
+          <a href="https://t.me/Dimaa_on" target="_blank" class="promo-link promo-tg">✈ Написать в Telegram</a>
+          <a href="https://wa.me/79222088339" target="_blank" class="promo-link promo-wa">💬 Написать в WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ADVERTISING BLOCK -->
+  <footer class="ad-footer">
+    <div class="ad-info">
+      <span class="ad-tag">∑ Математика с Дмитрием Основиным</span>
+      <h3>Нужно разобраться с математикой? Объясню любую тему понятно!</h3>
+      <p>Индивидуальные занятия для школьников. Помогаю подтянуть оценки, убрать страх перед предметом и научиться решать задачи с пониманием, а не по шаблону.</p>
+      <div class="ad-contacts">
+        <a href="https://t.me/Dimaa_on" target="_blank" class="ad-chip">✈ Telegram: @Dimaa_on</a>
+        <a href="https://wa.me/79222088339" target="_blank" class="ad-chip">💬 WhatsApp</a>
+        <button type="button" class="ad-chip" style="cursor:pointer;" onclick="copyPhone()">📱 MAX / Тел: +7-922-208-83-39</button>
+      </div>
+    </div>
+    <div class="ad-card-right">
+      <div class="fio">Основин Дмитрий Иванович</div>
+      <div class="deg">Кандидат технических наук (к.т.н.)</div>
+      <div class="phone">+7-922-208-83-39</div>
+    </div>
+  </footer>
+</div>
+
+<!-- FLOATING BUTTON & MODAL -->
+<button class="floating-btn" onclick="openModal()">💬 Задать вопрос преподавателю</button>
+
+<div class="modal-backdrop" id="contactModal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Математика с Дмитрием Основиным</h3>
+    <p>Основин Дмитрий Иванович (к.т.н.) — объясню сложную математику простым языком. Выберите удобный способ связи для записи на занятие:</p>
+    <div class="modal-actions">
+      <a href="https://t.me/Dimaa_on" target="_blank" class="modal-action-btn btn-tg">✈ Написать в Telegram (@Dimaa_on)</a>
+      <a href="https://wa.me/79222088339" target="_blank" class="modal-action-btn btn-wa">💬 Написать в WhatsApp (+7 922 208-83-39)</a>
+      <button type="button" class="modal-action-btn btn-max" onclick="copyPhone()">📋 Скопировать номер для MAX (+7-922-208-83-39)</button>
+    </div>
+    <div class="copy-toast" id="copyToast">Скопировано!</div>
+  </div>
+</div>
+
+<script>
+  function openTab(id, btn) {
+    document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function renderMixed(w, n, d) {
+    let html = '<div class="mixed">';
+    if (w > 0) html += `<span class="whole">${w}</span>`;
+    if (n > 0) html += `<div class="frac"><span class="num">${n}</span><span class="den">${d}</span></div>`;
+    html += '</div>';
+    return html;
+  }
+
+  function renderFrac(n, d) {
+    return `<div class="frac"><span class="num">${n}</span><span class="den">${d}</span></div>`;
+  }
+
+  /* MODULE 1 */
+  function updateTanks() {
+    const w = parseInt(document.getElementById('inp-w').value);
+    const d = parseInt(document.getElementById('inp-d').value);
+    const nSlider = document.getElementById('inp-n');
+    nSlider.max = d - 1;
+    if (parseInt(nSlider.value) >= d) nSlider.value = d - 1;
+    const n = parseInt(nSlider.value);
+
+    document.getElementById('val-w').innerText = w;
+    document.getElementById('val-n').innerText = n;
+    document.getElementById('val-d').innerText = d;
+    document.getElementById('lbl-parts').innerText = d;
+
+    const impNum = w * d + n;
+    document.getElementById('conv-display').innerHTML = `${renderMixed(w, n, d)} <span>=</span> ${renderFrac(impNum, d)}`;
+    document.getElementById('conv-formula').innerHTML =
+      `<strong>Формула расчёта:</strong><br>` +
+      `1. Умножаем целую часть на знаменатель: <strong>${w} · ${d} = ${w * d}</strong> долей.<br>` +
+      `2. Прибавляем числитель остатка: <strong>${w * d} + ${n} = ${impNum}</strong>.<br>` +
+      `3. Знаменатель остаётся прежним: <strong>${impNum}/${d}</strong>.`;
+
+    const container = document.getElementById('tanks-container');
+    container.innerHTML = '';
+    for (let i = 0; i < w; i++) {
+      const tank = document.createElement('div');
+      tank.className = 'tank';
+      for (let s = 0; s < d; s++) {
+        const seg = document.createElement('div');
+        seg.className = 'tank-seg filled-whole';
+        tank.appendChild(seg);
+      }
+      container.appendChild(tank);
+    }
+    const partTank = document.createElement('div');
+    partTank.className = 'tank';
+    for (let s = 0; s < d; s++) {
+      const seg = document.createElement('div');
+      seg.className = s < n ? 'tank-seg filled-part' : 'tank-seg empty';
+      partTank.appendChild(seg);
+    }
+    container.appendChild(partTank);
+  }
+
+  /* MODULE 2 */
+  let donorStep = 0;
+  function nextDonorStep() {
+    if (donorStep < 3) {
+      donorStep++;
+      document.getElementById('dstep-' + donorStep).classList.add('unlocked');
+    }
+  }
+  function resetDonor() {
+    donorStep = 0;
+    for (let i = 1; i <= 3; i++) document.getElementById('dstep-' + i).classList.remove('unlocked');
+  }
+
+  /* MODULE 3 */
+  let currentMode = 'to_imp';
+  let currentTask = {};
+  let scoreOk = 0;
+  let scoreStreak = 0;
+
+  function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+  function setMode(mode, btn) {
+    currentMode = mode;
+    document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    generateTask();
+  }
+
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+  function generateTask() {
+    document.getElementById('feedback-box').className = 'feedback';
+    document.getElementById('hint-box').style.display = 'none';
+    document.getElementById('victory-promo').classList.remove('show');
+    const exprEl = document.getElementById('task-expr');
+    const ansEl = document.getElementById('ans-area');
+    const descEl = document.getElementById('task-desc');
+
+    if (currentMode === 'to_imp') {
+      const w = randInt(1, 6);
+      const d = randInt(3, 9);
+      const n = randInt(1, d - 1);
+      currentTask = { type: 'to_imp', ansN: w * d + n, ansD: d, hint: `Умножьте ${w} на ${d} и прибавьте ${n}. Знаменатель останется равным ${d}.` };
+      descEl.innerText = 'Переведите смешанное число в неправильную дробь';
+      exprEl.innerHTML = `${renderMixed(w, n, d)} <span>=</span>`;
+      ansEl.innerHTML = `<div class="inp-frac"><input type="number" id="in-n" placeholder="?"><div class="frac-line"></div><input type="number" id="in-d" placeholder="?"></div>`;
+    }
+    else if (currentMode === 'sub_borrow') {
+      const d = randInt(4, 9);
+      const w1 = randInt(4, 8);
+      const w2 = randInt(1, w1 - 2);
+      const n2 = randInt(2, d - 1);
+      const n1 = randInt(1, n2 - 1);
+      const resW = (w1 - 1) - w2;
+      const rawN = (n1 + d) - n2;
+      const g = gcd(rawN, d);
+      currentTask = {
+        type: 'mixed', ansW: resW, ansN: rawN / g, ansD: d / g,
+        hint: `Займите 1 у числа ${w1}: получится ${w1 - 1} целых и ${(n1 + d)}/${d}. Затем вычтите ${w2} целых ${n2}/${d} (не забудьте сократить, если можно).`
+      };
+      descEl.innerText = 'Вычислите разность (если дробь сократимая — сократите)';
+      exprEl.innerHTML = `${renderMixed(w1, n1, d)} <span>−</span> ${renderMixed(w2, n2, d)} <span>=</span>`;
+      ansEl.innerHTML = `<input type="number" class="inp-whole" id="in-w" placeholder="0"><div class="inp-frac"><input type="number" id="in-n" placeholder="?"><div class="frac-line"></div><input type="number" id="in-d" placeholder="?"></div>`;
+    }
+    else if (currentMode === 'mult') {
+      const pairs = [
+        [1, 1, 2, 1, 1, 3],
+        [1, 2, 3, 1, 1, 5],
+        [2, 1, 4, 1, 1, 3],
+        [1, 1, 4, 1, 3, 5],
+        [2, 1, 2, 1, 1, 5],
+        [1, 3, 4, 1, 1, 7]
+      ];
+      const p = pairs[randInt(0, pairs.length - 1)];
+      const num1 = p[0]*p[2] + p[1], den1 = p[2];
+      const num2 = p[3]*p[5] + p[4], den2 = p[5];
+      const totN = num1 * num2, totD = den1 * den2;
+      const g = gcd(totN, totD);
+      const simpN = totN / g, simpD = totD / g;
+      const ansW = Math.floor(simpN / simpD);
+      const ansN = simpN % simpD;
+      currentTask = {
+        type: 'mixed_or_int', ansW: ansW, ansN: ansN, ansD: simpD,
+        hint: `Переведите оба числа в неправильные дроби: ${num1}/${den1} · ${num2}/${den2}, сократите перед умножением и выделите целую часть.`
+      };
+      descEl.innerText = 'Выполните умножение (если ответ целый — в дробь впишите 0/1 или оставьте пустой)';
+      exprEl.innerHTML = `${renderMixed(p[0], p[1], p[2])} <span>·</span> ${renderMixed(p[3], p[4], p[5])} <span>=</span>`;
+      ansEl.innerHTML = `<input type="number" class="inp-whole" id="in-w" placeholder="0"><div class="inp-frac"><input type="number" id="in-n" placeholder="0"><div class="frac-line"></div><input type="number" id="in-d" placeholder="1"></div>`;
+    }
+  }
+
+  function toggleHint() {
+    const hb = document.getElementById('hint-box');
+    hb.innerHTML = `<strong>Подсказка от Основина Дмитрия Ивановича (к.т.н.):</strong> ${currentTask.hint}`;
+    hb.style.display = hb.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function checkAnswer() {
+    const fb = document.getElementById('feedback-box');
+    const promo = document.getElementById('victory-promo');
+    let ok = false;
+
+    if (currentTask.type === 'to_imp') {
+      const uN = parseInt(document.getElementById('in-n').value);
+      const uD = parseInt(document.getElementById('in-d').value);
+      ok = (uN === currentTask.ansN && uD === currentTask.ansD);
+    } else {
+      const uW = parseInt(document.getElementById('in-w').value) || 0;
+      const uN = parseInt(document.getElementById('in-n').value) || 0;
+      const uD = parseInt(document.getElementById('in-d').value) || 1;
+      if (currentTask.ansN === 0) {
+        ok = (uW === currentTask.ansW && uN === 0);
+      } else {
+        ok = (uW === currentTask.ansW && uN === currentTask.ansN && uD === currentTask.ansD);
+      }
+    }
+
+    if (ok) {
+      scoreOk++;
+      scoreStreak++;
+      fb.className = 'feedback ok';
+      fb.innerHTML = '✅ <strong>Точно в цель!</strong> Расчёт выполнен абсолютно верно.';
+      promo.classList.add('show');
+    } else {
+      scoreStreak = 0;
+      fb.className = 'feedback err';
+      fb.innerHTML = '❌ <strong>Есть погрешность в расчёте.</strong> Нажмите «Подсказка от Основина Дмитрия Ивановича (к.т.н.)», проверьте перевод или сокращение и попробуйте снова!';
+      promo.classList.remove('show');
+    }
+    document.getElementById('score-ok').innerText = scoreOk;
+    document.getElementById('score-streak').innerText = scoreStreak;
+  }
+
+  /* MODAL & COPY */
+  function openModal() {
+    document.getElementById('contactModal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('contactModal').classList.remove('open');
+    document.getElementById('copyToast').style.display = 'none';
+  }
+  function copyPhone() {
+    navigator.clipboard.writeText('+7-922-208-83-39').then(() => {
+      const toast = document.getElementById('copyToast');
+      if (document.getElementById('contactModal').classList.contains('open')) {
+        toast.style.display = 'block';
+      } else {
+        openModal();
+        toast.style.display = 'block';
+      }
+      setTimeout(() => { toast.style.display = 'none'; }, 2500);
+    });
+  }
+
+  updateTanks();
+  generateTask();
+</script>
+</body>
+</html>

@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Успеем ли на электричку? — Математика с Дмитрием Основиным</title>
+<style>
+  :root {
+    --bg-dark: #091024;
+    --bg-panel: #111c3a;
+    --bg-card: #162447;
+    --border-color: #263b6e;
+    --cyan: #00d4ff;
+    --cyan-dim: rgba(0, 212, 255, 0.15);
+    --orange: #ff7b00;
+    --orange-dim: rgba(255, 123, 0, 0.15);
+    --green: #10b981;
+    --green-dim: rgba(16, 185, 129, 0.15);
+    --red: #ef4444;
+    --red-dim: rgba(239, 68, 68, 0.15);
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image: 
+      linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--text-main);
+    line-height: 1.5;
+    padding-bottom: 90px;
+  }
+
+  .container {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 16px;
+  }
+
+  /* Header */
+  .top-bar {
+    background: linear-gradient(135deg, #0f1b38 0%, #172752 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .brand-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--cyan);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .main-heading {
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .teacher-badge {
+    background: rgba(0, 212, 255, 0.1);
+    border: 1px solid rgba(0, 212, 255, 0.35);
+    border-radius: 12px;
+    padding: 10px 16px;
+    text-align: right;
+  }
+
+  .teacher-badge strong {
+    display: block;
+    color: #fff;
+    font-size: 15px;
+  }
+
+  .teacher-badge span {
+    font-size: 12px;
+    color: var(--cyan);
+  }
+
+  /* Navigation Tabs */
+  .tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    flex: 1;
+    min-width: 220px;
+    padding: 14px 18px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--cyan);
+    color: #fff;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.05));
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 14px;
+  }
+
+  .panel-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .panel-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .tag {
+    background: var(--orange-dim);
+    color: var(--orange);
+    border: 1px solid rgba(255, 123, 0, 0.4);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Presets */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .preset-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  /* Controls Grid */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .control-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .control-label strong {
+    color: var(--cyan);
+    font-size: 16px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+
+  /* Track Simulation */
+  .track-container {
+    background: #0a1229;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .track-endpoints {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .track-status {
+    color: var(--orange);
+    font-size: 13px;
+  }
+
+  .road {
+    height: 14px;
+    background: #1e2d56;
+    border-radius: 10px;
+    position: relative;
+    margin: 28px 18px 18px 18px;
+    border: 1px solid #304782;
+  }
+
+  .road-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--orange));
+    border-radius: 10px;
+    transition: width 0.05s linear;
+  }
+
+  .runner {
+    position: absolute;
+    top: -32px;
+    left: 0%;
+    transform: translateX(-50%);
+    font-size: 26px;
+    transition: left 0.05s linear;
+    user-select: none;
+  }
+
+  .train-icon {
+    position: absolute;
+    top: -32px;
+    right: -14px;
+    font-size: 26px;
+    transition: opacity 0.4s, transform 0.6s;
+  }
+
+  .train-departed {
+    opacity: 0.25;
+    transform: translateX(25px);
+  }
+
+  .sim-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--orange), #e05a00);
+    color: #fff;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(255, 123, 0, 0.35);
+  }
+
+  .btn-secondary {
+    background: var(--bg-card);
+    color: var(--cyan);
+    border: 1px solid var(--cyan);
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-secondary:hover {
+    background: var(--cyan-dim);
+  }
+
+  /* Telemetry Cards */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .tele-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .tele-title {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .tele-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .tele-value.ok { color: var(--green); }
+  .tele-value.fail { color: var(--red); }
+
+  /* Step-by-step box */
+  .step-box {
+    background: rgba(0, 212, 255, 0.06);
+    border-left: 4px solid var(--cyan);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 14px;
+    font-size: 14px;
+    display: none;
+  }
+
+  .step-box.visible {
+    display: block;
+  }
+
+  .step-box p {
+    margin-bottom: 8px;
+  }
+
+  /* Hour to Minutes Visual Converter */
+  .clock-bar-wrap {
+    margin-top: 14px;
+    background: #0a1229;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px;
+  }
+
+  .clock-bar-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .clock-segments {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+  }
+
+  .clock-seg {
+    height: 22px;
+    border-radius: 4px;
+    background: #1e2d56;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .clock-seg.active {
+    background: var(--cyan);
+    color: #061024;
+  }
+
+  /* Trainer Section */
+  .level-selector {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .lvl-btn {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .lvl-btn.active {
+    border-color: var(--orange);
+    background: var(--orange-dim);
+    color: #fff;
+  }
+
+  .stats-strip {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .stats-strip span strong {
+    color: var(--cyan);
+    font-size: 16px;
+  }
+
+  .task-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 16px;
+  }
+
+  .task-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+
+  .answer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .answer-input {
+    background: #0a1229;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    width: 180px;
+    outline: none;
+  }
+
+  .answer-input:focus {
+    border-color: var(--cyan);
+  }
+
+  .choice-btns {
+    display: flex;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 2px solid var(--border-color);
+    background: #0a1229;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .choice-btn.selected {
+    border-color: var(--cyan);
+    background: var(--cyan-dim);
+  }
+
+  .feedback-msg {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    display: none;
+  }
+
+  .feedback-msg.success {
+    display: block;
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    color: #a7f3d0;
+  }
+
+  .feedback-msg.error {
+    display: block;
+    background: var(--red-dim);
+    border: 1px solid var(--red);
+    color: #fecaca;
+  }
+
+  /* Teacher Hint Box */
+  .hint-box {
+    margin-top: 16px;
+    background: rgba(255, 123, 0, 0.08);
+    border: 1px solid rgba(255, 123, 0, 0.4);
+    border-radius: 12px;
+    padding: 16px;
+    display: none;
+  }
+
+  .hint-box.visible {
+    display: block;
+  }
+
+  .hint-header {
+    font-weight: 800;
+    color: var(--orange);
+    font-size: 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Victory Ad Banner */
+  .victory-banner {
+    margin-top: 18px;
+    background: linear-gradient(135deg, #132a4a 0%, #1c3b66 100%);
+    border: 1px solid var(--cyan);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: none;
+  }
+
+  .victory-banner.visible {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .victory-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .victory-desc {
+    font-size: 14px;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+  }
+
+  .ad-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-tg {
+    background: #229ED9;
+    color: #fff;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-wa {
+    background: #25D366;
+    color: #062110;
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Footer Promo Card */
+  .promo-footer {
+    background: linear-gradient(135deg, #0f1b38 0%, #192b59 100%);
+    border: 1px solid var(--cyan);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 32px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .promo-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  @media (max-width: 720px) {
+    .promo-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .promo-badge {
+    display: inline-block;
+    background: var(--cyan-dim);
+    color: var(--cyan);
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .promo-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+
+  .promo-text {
+    font-size: 14px;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+  }
+
+  .promo-contacts {
+    background: rgba(9, 16, 36, 0.65);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-copy {
+    background: var(--bg-card);
+    color: #fff;
+    border: 1px solid var(--border-color);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .btn-copy:hover {
+    border-color: var(--cyan);
+  }
+
+  /* Floating Button & Modal */
+  .floating-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, var(--orange), #e05a00);
+    color: #fff;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(255, 123, 0, 0.45);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s;
+  }
+
+  .floating-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 24, 0.8);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--cyan);
+    border-radius: 16px;
+    max-width: 440px;
+    width: 100%;
+    padding: 24px;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    right: 24px;
+    background: var(--green);
+    color: #052e16;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    z-index: 1100;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header class="top-bar">
+    <div>
+      <div class="brand-title">Математика с Дмитрием Основиным • 6 класс</div>
+      <h1 class="main-heading">🚆 Тренажёр: Успеем ли на электричку?</h1>
+    </div>
+    <div class="teacher-badge">
+      <strong>Основин Дмитрий Иванович</strong>
+      <span>Кандидат технических наук (к.т.н.)</span>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('sim', this)">🎛 1. Диспетчерский пульт (Симулятор)</button>
+    <button class="tab-btn" onclick="switchTab('train', this)">⚡ 2. Боевой тренажёр задач</button>
+  </div>
+
+  <!-- TAB 1: SIMULATOR -->
+  <section id="tab-sim" class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Симулятор пути: расчёт времени и перевод часов в минуты</div>
+        <div class="panel-sub">Двигай ползунки, запускай Сашу к станции и смотри, как десятые доли часа переводятся в минуты.</div>
+      </div>
+      <span class="tag">Формула: t = S : v</span>
+    </div>
+
+    <div class="presets">
+      <button class="preset-btn" onclick="applyPreset(4.5, 5.0, 50)">📘 Задача из урока (4,5 км • 5 км/ч • 50 мин)</button>
+      <button class="preset-btn" onclick="applyPreset(4.5, 6.0, 50)">🏃 Если побежит (4,5 км • 6 км/ч • 50 мин)</button>
+      <button class="preset-btn" onclick="applyPreset(3.0, 4.0, 45)">⏱ Ровно впритык (3 км • 4 км/ч • 45 мин)</button>
+      <button class="preset-btn" onclick="applyPreset(2.4, 4.8, 35)">⚡ Быстрый шаг (2,4 км • 4,8 км/ч • 35 мин)</button>
+    </div>
+
+    <div class="controls-grid">
+      <div class="control-box">
+        <div class="control-label">
+          <span>Расстояние до станции (S):</span>
+          <strong id="val-s">4.5 км</strong>
+        </div>
+        <input type="range" id="slider-s" min="1" max="10" step="0.1" value="4.5" oninput="updateSim()">
+      </div>
+
+      <div class="control-box">
+        <div class="control-label">
+          <span>Скорость Саши (v):</span>
+          <strong id="val-v">5.0 км/ч</strong>
+        </div>
+        <input type="range" id="slider-v" min="2" max="10" step="0.2" value="5.0" oninput="updateSim()">
+      </div>
+
+      <div class="control-box">
+        <div class="control-label">
+          <span>Осталось до электрички (T):</span>
+          <strong id="val-t">50 мин</strong>
+        </div>
+        <input type="range" id="slider-t" min="15" max="90" step="1" value="50" oninput="updateSim()">
+      </div>
+    </div>
+
+    <!-- Visual Road -->
+    <div class="track-container">
+      <div class="track-endpoints">
+        <span>🏡 Дача (0 км)</span>
+        <span class="track-status" id="sim-status-text">Готов к старту</span>
+        <span>🚉 Станция (<span id="station-km">4.5</span> км)</span>
+      </div>
+
+      <div class="road">
+        <div class="road-fill" id="road-fill"></div>
+        <div class="runner" id="runner-icon" style="left: 0%;">🏃</div>
+        <div class="train-icon" id="train-icon">🚆</div>
+      </div>
+
+      <div class="sim-actions">
+        <button class="btn-primary" onclick="startAnimation()">▶ Запустить движение</button>
+        <button class="btn-secondary" onclick="toggleSimSteps()">🔓 Пошаговый разбор расчёта</button>
+      </div>
+    </div>
+
+    <!-- Telemetry -->
+    <div class="telemetry-grid">
+      <div class="tele-card">
+        <div class="tele-title">Время в пути (часы)</div>
+        <div class="tele-value" id="tele-hours">0.90 ч</div>
+      </div>
+      <div class="tele-card">
+        <div class="tele-title">Время в пути (минуты)</div>
+        <div class="tele-value" id="tele-mins">54 мин</div>
+      </div>
+      <div class="tele-card">
+        <div class="tele-title">Вердикт диспетчера</div>
+        <div class="tele-value fail" id="tele-verdict">Опоздает на 4 мин</div>
+      </div>
+    </div>
+
+    <!-- Visual Hour Scale -->
+    <div class="clock-bar-wrap">
+      <div class="clock-bar-label">
+        <span>Ловушка 6 класса: <strong>0,1 часа = 6 минут</strong> (а не 10 минут!)</span>
+        <span id="clock-bar-summary">0.9 ч = 9 блоков по 6 мин = 54 мин</span>
+      </div>
+      <div class="clock-segments" id="clock-segments"></div>
+    </div>
+
+    <!-- Step-by-step -->
+    <div class="step-box" id="sim-steps">
+      <p><strong>Шаг 1. Находим время в часах по формуле t = S : v</strong></p>
+      <p id="step-1-text">t = 4,5 : 5 = 0,9 часа.</p>
+      <p><strong>Шаг 2. Переводим часы в минуты (в 1 часе 60 минут, умножаем на 60):</strong></p>
+      <p id="step-2-text">0,9 · 60 = 54 минуты.</p>
+      <p><strong>Шаг 3. Сравниваем с временем до отправления электрички:</strong></p>
+      <p id="step-3-text">54 мин > 50 мин — Саша опоздает на 4 минуты.</p>
+    </div>
+  </section>
+
+  <!-- TAB 2: TRAINER -->
+  <section id="tab-train" class="panel hidden">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Боевой тренажёр: задачи на движение и время</div>
+        <div class="panel-sub">Выбери уровень сложности, реши задачу и проверь себя.</div>
+      </div>
+      <span class="tag">Тренировка навыков</span>
+    </div>
+
+    <div class="level-selector">
+      <button class="lvl-btn active" onclick="setLevel(1, this)">Уровень 1: Успеет или опоздает?</button>
+      <button class="lvl-btn" onclick="setLevel(2, this)">Уровень 2: На сколько минут?</button>
+      <button class="lvl-btn" onclick="setLevel(3, this)">Уровень 3: Поиск скорости (Профи)</button>
+    </div>
+
+    <div class="stats-strip">
+      <span>Решено верно: <strong id="stat-solved">0</strong></span>
+      <span>Серия побед: <strong id="stat-streak">0</strong> 🔥</span>
+    </div>
+
+    <div class="task-card">
+      <div class="task-text" id="task-question">Загрузка задачи...</div>
+
+      <!-- Input Area -->
+      <div id="input-area-choice" class="choice-btns">
+        <button class="choice-btn" id="btn-yes" onclick="selectChoice('yes')">✅ Да, успеет</button>
+        <button class="choice-btn" id="btn-no" onclick="selectChoice('no')">❌ Нет, опоздает</button>
+      </div>
+
+      <div id="input-area-number" class="answer-row hidden">
+        <input type="number" step="0.1" id="user-num-answer" class="answer-input" placeholder="Введите число">
+        <span id="answer-unit" style="color: var(--text-muted); font-weight: 700;">мин</span>
+      </div>
+
+      <div class="sim-actions" style="margin-top: 18px;">
+        <button class="btn-primary" onclick="checkTaskAnswer()">Проверить ответ</button>
+        <button class="btn-secondary" onclick="toggleHint()">💡 Подсказка от Основина Дмитрия Ивановича (к.т.н.)</button>
+        <button class="btn-secondary" onclick="generateTask()">↻ Следующая задача</button>
+      </div>
+
+      <div class="feedback-msg" id="task-feedback"></div>
+
+      <!-- Teacher Hint -->
+      <div class="hint-box" id="teacher-hint">
+        <div class="hint-header">👨‍🏫 Подсказка от Основина Дмитрия Ивановича (к.т.н.)</div>
+        <div id="hint-content" style="font-size: 14px; color: #e2e8f0;"></div>
+      </div>
+
+      <!-- Victory Ad Banner -->
+      <div class="victory-banner" id="victory-banner">
+        <div class="victory-title">🏆 Отличная работа! Проект «Математика с Дмитрием Основиным»</div>
+        <div class="victory-desc">
+          Хочешь так же легко щёлкать любые задачи в 6 классе, разобраться с дробями и выйти на твёрдую «5» без зубрёжки? Записывайся на индивидуальные занятия!
+        </div>
+        <div class="ad-buttons">
+          <a href="https://t.me/Dimaa_on" target="_blank" class="btn-tg">✈️ Написать в Telegram (@Dimaa_on)</a>
+          <a href="https://wa.me/79222088339" target="_blank" class="btn-wa">💬 Написать в WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Ad Block -->
+  <footer class="promo-footer">
+    <div class="promo-grid">
+      <div>
+        <span class="promo-badge">Индивидуальные занятия • 5–11 классы • ОГЭ / ЕГЭ</span>
+        <h2 class="promo-title">Математика с Дмитрием Основиным</h2>
+        <p class="promo-text">
+          Преподаватель: <strong>Основин Дмитрий Иванович</strong> — кандидат технических наук (к.т.н.), старший преподаватель вуза, наставник олимпиадных команд. Объясняю сложные темы простым языком на живых примерах из жизни и инженерии.
+        </p>
+        <div class="ad-buttons">
+          <a href="https://t.me/Dimaa_on" target="_blank" class="btn-tg">✈️ Telegram: @Dimaa_on</a>
+          <a href="https://wa.me/79222088339" target="_blank" class="btn-wa">💬 WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="promo-contacts">
+        <div style="font-size: 13px; color: var(--text-muted);">Прямая связь для родителей и учеников:</div>
+        <div style="font-size: 17px; font-weight: 800; color: #fff;">📞 +7-922-208-83-39</div>
+        <button class="btn-copy" onclick="copyPhone()">📋 Скопировать номер для MAX (+7-922-208-83-39)</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Floating Contact Button -->
+<button class="floating-btn" onclick="openModal()">
+  💬 Задать вопрос преподавателю
+</button>
+
+<!-- Contact Modal -->
+<div class="modal-overlay" id="contact-modal" onclick="closeModalOnBg(event)">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="promo-badge">На связи</div>
+    <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">Основин Дмитрий Иванович</h3>
+    <p style="font-size: 13px; color: var(--cyan); margin-bottom: 14px;">Кандидат технических наук (к.т.н.) • Репетитор по математике</p>
+    <p style="font-size: 14px; color: #cbd5e1; margin-bottom: 18px;">
+      Напишите мне в удобный мессенджер, чтобы записаться на пробный урок-диагностику или задать вопрос по программе 6 класса:
+    </p>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <a href="https://t.me/Dimaa_on" target="_blank" class="btn-tg" style="justify-content: center;">✈️ Написать в Telegram (@Dimaa_on)</a>
+      <a href="https://wa.me/79222088339" target="_blank" class="btn-wa" style="justify-content: center;">💬 Написать в WhatsApp</a>
+      <button class="btn-copy" onclick="copyPhone()">📋 Скопировать номер для MAX (+7-922-208-83-39)</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Скопировано!</div>
+
+<script>
+  // --- TABS ---
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-sim').classList.add('hidden');
+    document.getElementById('tab-train').classList.add('hidden');
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+  }
+
+  // --- SIMULATOR LOGIC ---
+  let animTimer = null;
+
+  function applyPreset(s, v, t) {
+    document.getElementById('slider-s').value = s;
+    document.getElementById('slider-v').value = v;
+    document.getElementById('slider-t').value = t;
+    resetTrack();
+    updateSim();
+  }
+
+  function resetTrack() {
+    if (animTimer) clearInterval(animTimer);
+    document.getElementById('road-fill').style.width = '0%';
+    document.getElementById('runner-icon').style.left = '0%';
+    document.getElementById('train-icon').classList.remove('train-departed');
+    document.getElementById('sim-status-text').textContent = 'Готов к старту';
+  }
+
+  function updateSim() {
+    resetTrack();
+    const s = parseFloat(document.getElementById('slider-s').value);
+    const v = parseFloat(document.getElementById('slider-v').value);
+    const tAvail = parseInt(document.getElementById('slider-t').value, 10);
+
+    document.getElementById('val-s').textContent = s.toFixed(1) + ' км';
+    document.getElementById('val-v').textContent = v.toFixed(1) + ' км/ч';
+    document.getElementById('val-t').textContent = tAvail + ' мин';
+    document.getElementById('station-km').textContent = s.toFixed(1);
+
+    const hours = s / v;
+    const mins = Math.round(hours * 60 * 10) / 10;
+    const diff = Math.round((tAvail - mins) * 10) / 10;
+
+    document.getElementById('tele-hours').textContent = hours.toFixed(2) + ' ч';
+    document.getElementById('tele-mins').textContent = mins + ' мин';
+
+    const verdictEl = document.getElementById('tele-verdict');
+    if (diff > 0) {
+      verdictEl.textContent = 'Успеет (запас ' + diff + ' мин)';
+      verdictEl.className = 'tele-value ok';
+    } else if (diff === 0) {
+      verdictEl.textContent = 'Успеет ровно впритык!';
+      verdictEl.className = 'tele-value ok';
+    } else {
+      verdictEl.textContent = 'Опоздает на ' + Math.abs(diff) + ' мин';
+      verdictEl.className = 'tele-value fail';
+    }
+
+    // Update step-by-step text
+    document.getElementById('step-1-text').textContent = `t = ${s.toFixed(1)} : ${v.toFixed(1)} = ${hours.toFixed(2)} ч.`;
+    document.getElementById('step-2-text').textContent = `${hours.toFixed(2)} · 60 = ${mins} минут.`;
+    if (diff >= 0) {
+      document.getElementById('step-3-text').textContent = `${mins} мин ≤ ${tAvail} мин — Саша успеет на электричку (запас ${diff} мин).`;
+    } else {
+      document.getElementById('step-3-text').textContent = `${mins} мин > ${tAvail} мин — электричка уедет на ${Math.abs(diff)} мин раньше.`;
+    }
+
+    // Update 10-segment hour visualizer
+    const segContainer = document.getElementById('clock-segments');
+    segContainer.innerHTML = '';
+    const tenths = Math.min(10, Math.round((mins / 60) * 10));
+    for (let i = 1; i <= 10; i++) {
+      const div = document.createElement('div');
+      div.className = 'clock-seg' + (i <= tenths ? ' active' : '');
+      div.textContent = (i * 6) + 'м';
+      segContainer.appendChild(div);
+    }
+    document.getElementById('clock-bar-summary').textContent = `${hours.toFixed(2)} ч × 60 = ${mins} мин`;
+  }
+
+  function startAnimation() {
+    resetTrack();
+    const s = parseFloat(document.getElementById('slider-s').value);
+    const v = parseFloat(document.getElementById('slider-v').value);
+    const tAvail = parseInt(document.getElementById('slider-t').value, 10);
+    const minsNeeded = (s / v) * 60;
+
+    let progress = 0;
+    const step = 2; // percent per tick
+    document.getElementById('sim-status-text').textContent = 'Саша идёт к станции...';
+
+    animTimer = setInterval(() => {
+      progress += step;
+      const currentTimeElapsed = (progress / 100) * minsNeeded;
+
+      if (currentTimeElapsed > tAvail) {
+        document.getElementById('train-icon').classList.add('train-departed');
+      }
+
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(animTimer);
+        if (minsNeeded <= tAvail) {
+          document.getElementById('sim-status-text').textContent = '✅ Успел! Посадка завершена.';
+        } else {
+          document.getElementById('sim-status-text').textContent = '❌ Опоздал! Электричка уже ушла.';
+        }
+      }
+
+      document.getElementById('road-fill').style.width = progress + '%';
+      document.getElementById('runner-icon').style.left = progress + '%';
+    }, 35);
+  }
+
+  function toggleSimSteps() {
+    document.getElementById('sim-steps').classList.toggle('visible');
+  }
+
+  // --- TRAINER LOGIC ---
+  let currentLevel = 1;
+  let currentTask = null;
+  let selectedChoice = null;
+  let solvedCount = 0;
+  let streakCount = 0;
+
+  const scenarios = [
+    { s: 4.5, v: 5, t: 50, name: 'Саша' },
+    { s: 3.6, v: 4.5, t: 45, name: 'Маша' },
+    { s: 6.0, v: 8, t: 50, name: 'Артём' },
+    { s: 2.4, v: 4, t: 30, name: 'Катя' },
+    { s: 5.4, v: 6, t: 50, name: 'Дима' },
+    { s: 4.2, v: 7, t: 40, name: 'Оля' },
+    { s: 7.5, v: 10, t: 40, name: 'Максим' },
+    { s: 3.0, v: 4.5, t: 45, name: 'Лена' },
+    { s: 4.8, v: 6, t: 45, name: 'Игорь' },
+    { s: 6.3, v: 9, t: 45, name: 'Соня' }
+  ];
+
+  const speedScenarios = [
+    { s: 4.5, t: 50, ans: 5.4, name: 'Саша' },
+    { s: 3.0, t: 45, ans: 4.0, name: 'Аня' },
+    { s: 6.0, t: 40, ans: 9.0, name: 'Егор' },
+    { s: 2.5, t: 30, ans: 5.0, name: 'Даша' },
+    { s: 4.2, t: 35, ans: 7.2, name: 'Кирилл' },
+    { s: 5.5, t: 55, ans: 6.0, name: 'Вика' }
+  ];
+
+  function setLevel(lvl, btn) {
+    currentLevel = lvl;
+    document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    generateTask();
+  }
+
+  function selectChoice(val) {
+    selectedChoice = val;
+    document.getElementById('btn-yes').classList.remove('selected');
+    document.getElementById('btn-no').classList.remove('selected');
+    document.getElementById('btn-' + val).classList.add('selected');
+  }
+
+  function generateTask() {
+    selectedChoice = null;
+    document.getElementById('btn-yes').classList.remove('selected');
+    document.getElementById('btn-no').classList.remove('selected');
+    document.getElementById('user-num-answer').value = '';
+    document.getElementById('task-feedback').className = 'feedback-msg';
+    document.getElementById('teacher-hint').classList.remove('visible');
+    document.getElementById('victory-banner').classList.remove('visible');
+
+    if (currentLevel === 1) {
+      document.getElementById('input-area-choice').classList.remove('hidden');
+      document.getElementById('input-area-number').classList.add('hidden');
+
+      const sc = scenarios[Math.floor(Math.random() * scenarios.length)];
+      const minsNeeded = (sc.s / sc.v) * 60;
+      const willMakeIt = minsNeeded <= sc.t ? 'yes' : 'no';
+
+      currentTask = {
+        type: 'choice',
+        answer: willMakeIt,
+        question: `До станции от дачи нужно пройти <strong>${sc.s} км</strong>. ${sc.name} идёт со скоростью <strong>${sc.v} км/ч</strong>. Успеет ли ${sc.name} на электричку, если до её отправления осталось <strong>${sc.t} минут</strong>?`,
+        hint: `1) Найди время в часах: t = ${sc.s} : ${sc.v} = ${(sc.s / sc.v).toFixed(2)} ч.<br>2) Переведи часы в минуты (умножь на 60): ${(sc.s / sc.v).toFixed(2)} · 60 = ${minsNeeded} мин.<br>3) Сравни ${minsNeeded} мин и ${sc.t} мин.`
+      };
+    } else if (currentLevel === 2) {
+      document.getElementById('input-area-choice').classList.add('hidden');
+      document.getElementById('input-area-number').classList.remove('hidden');
+      document.getElementById('answer-unit').textContent = 'минут (разница)';
+
+      const sc = scenarios[Math.floor(Math.random() * scenarios.length)];
+      const minsNeeded = (sc.s / sc.v) * 60;
+      const diff = Math.abs(sc.t - minsNeeded);
+      const relationText = minsNeeded <= sc.t ? 'раньше отправления придёт' : 'опоздает';
+
+      currentTask = {
+        type: 'number',
+        answer: diff,
+        question: `Расстояние до станции <strong>${sc.s} км</strong>. ${sc.name} идёт со скоростью <strong>${sc.v} км/ч</strong>, а до электрички осталось <strong>${sc.t} минут</strong>. На сколько минут ${sc.name} ${relationText}?`,
+        hint: `1) Вычисли время в пути: t = ${sc.s} : ${sc.v} = ${(sc.s / sc.v).toFixed(2)} ч.<br>2) Переведи в минуты: ${(sc.s / sc.v).toFixed(2)} · 60 = ${minsNeeded} мин.<br>3) Найди разницу между ${sc.t} мин и ${minsNeeded} мин.`
+      };
+    } else {
+      document.getElementById('input-area-choice').classList.add('hidden');
+      document.getElementById('input-area-number').classList.remove('hidden');
+      document.getElementById('answer-unit').textContent = 'км/ч';
+
+      const sc = speedScenarios[Math.floor(Math.random() * speedScenarios.length)];
+      currentTask = {
+        type: 'number',
+        answer: sc.ans,
+        question: `Расстояние до станции <strong>${sc.s} км</strong>. До отправления электрички осталось ровно <strong>${sc.t} минут</strong>. С какой минимальной скоростью (в км/ч) должен двигаться ${sc.name}, чтобы успеть ровно к отправлению?`,
+        hint: `1) Сначала переведи ${sc.t} минут в часы: ${sc.t} : 60 = ${sc.t}/60 ч.<br>2) Используй формулу скорости v = S : t: раздели ${sc.s} на ${sc.t}/60 (то есть умножь ${sc.s} на 60 и раздели на ${sc.t}).`
+      };
+    }
+
+    document.getElementById('task-question').innerHTML = currentTask.question;
+    document.getElementById('hint-content').innerHTML = currentTask.hint;
+  }
+
+  function toggleHint() {
+    document.getElementById('teacher-hint').classList.toggle('visible');
+  }
+
+  function checkTaskAnswer() {
+    const fb = document.getElementById('task-feedback');
+    let isCorrect = false;
+
+    if (currentTask.type === 'choice') {
+      if (!selectedChoice) {
+        fb.textContent = '⚠️ Сначала выбери один из вариантов ответа («Да» или «Нет»).';
+        fb.className = 'feedback-msg error';
+        return;
+      }
+      isCorrect = (selectedChoice === currentTask.answer);
+    } else {
+      const rawVal = document.getElementById('user-num-answer').value.replace(',', '.');
+      const numVal = parseFloat(rawVal);
+      if (isNaN(numVal)) {
+        fb.textContent = '⚠️ Введи числовой ответ в поле выше.';
+        fb.className = 'feedback-msg error';
+        return;
+      }
+      isCorrect = Math.abs(numVal - currentTask.answer) < 0.05;
+    }
+
+    if (isCorrect) {
+      solvedCount++;
+      streakCount++;
+      document.getElementById('stat-solved').textContent = solvedCount;
+      document.getElementById('stat-streak').textContent = streakCount;
+      fb.textContent = '✅ Абсолютно верно! Отличный расчёт.';
+      fb.className = 'feedback-msg success';
+      document.getElementById('victory-banner').classList.add('visible');
+    } else {
+      streakCount = 0;
+      document.getElementById('stat-streak').textContent = streakCount;
+      fb.textContent = '❌ Пока неверно. Проверь перевод часов в минуты или открой подсказку преподавателя!';
+      fb.className = 'feedback-msg error';
+      document.getElementById('victory-banner').classList.remove('visible');
+    }
+  }
+
+  // --- CONTACTS & MODAL ---
+  function copyPhone() {
+    navigator.clipboard.writeText('+7-922-208-83-39').then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    });
+  }
+
+  function openModal() {
+    document.getElementById('contact-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('contact-modal').classList.remove('open');
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target.id === 'contact-modal') {
+      closeModal();
+    }
+  }
+
+  // Init
+  updateSim();
+  generateTask();
+</script>
+</body>
+</html>

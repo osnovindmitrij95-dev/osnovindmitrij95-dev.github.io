@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Минусы, скобки и уравнения (6 класс) — Дмитрий Основин</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111827;
+    --panel-light: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --orange: #f97316;
+    --green: #22c55e;
+    --red: #ef4444;
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px 16px 80px;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+  }
+  .header-title h1 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: #fff;
+  }
+  .header-title p { font-size: 0.88rem; color: var(--muted); margin-top: 2px; }
+  .badge {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--accent);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  /* Navigation Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 760px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+  .tab-btn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 12px 10px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: #fff; }
+  .tab-btn.active {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.18);
+  }
+
+  /* Card */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  }
+  .card h2 {
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+  .hidden { display: none !important; }
+
+  /* Rule Box */
+  .rule-box {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 0.93rem;
+  }
+  .rule-box strong { color: var(--accent); }
+  .rule-box ul { margin-left: 18px; margin-top: 6px; color: #e2e8f0; }
+  .rule-box li { margin-bottom: 4px; }
+
+  /* Controls & Buttons */
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .btn {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); background: #263348; }
+  .btn-primary {
+    background: var(--accent);
+    color: #09111e;
+    border: none;
+    font-weight: 800;
+  }
+  .btn-primary:hover { background: #7dd3fc; }
+  .btn-orange {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    font-weight: 800;
+  }
+  .btn-orange:hover { background: #fb923c; }
+  .btn-green {
+    background: var(--green);
+    color: #052e16;
+    border: none;
+    font-weight: 800;
+  }
+  .btn-green:hover { background: #4ade80; }
+
+  /* Module 1: Number line */
+  .nl-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+    background: var(--panel-light);
+    padding: 14px;
+    border-radius: 10px;
+  }
+  .slider-group label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 4px; }
+  .slider-group span { color: #fff; font-weight: 800; font-size: 1.05rem; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .nl-visual {
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .nl-formula {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .nl-explain {
+    background: var(--panel-light);
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #e2e8f0;
+    border-left: 3px solid var(--orange);
+  }
+
+  /* Module 2: Brackets */
+  .bracket-stage {
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .expr-big {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin: 12px 0;
+    font-family: "Courier New", Courier, monospace;
+  }
+  .step-card {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    text-align: left;
+  }
+  .step-title { font-size: 0.82rem; text-transform: uppercase; color: var(--accent); font-weight: 800; margin-bottom: 4px; }
+  .step-math { font-size: 1.3rem; font-weight: 800; font-family: "Courier New", Courier, monospace; color: #fff; margin: 4px 0; }
+  .step-desc { font-size: 0.92rem; color: #cbd5e1; }
+
+  /* Module 3: Equations Step-by-Step */
+  .eq-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #090e1a;
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+  .eq-main-text {
+    font-size: 1.7rem;
+    font-weight: 800;
+    font-family: "Courier New", Courier, monospace;
+    color: var(--accent);
+  }
+  .eq-step-box {
+    background: var(--panel-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    transition: all 0.25s;
+  }
+  .eq-step-box.active-step {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
+  }
+  .eq-step-box.done-step {
+    border-color: var(--green);
+    background: rgba(34, 197, 94, 0.06);
+  }
+  .eq-rule-hint {
+    background: rgba(249, 115, 22, 0.12);
+    border-left: 3px solid var(--orange);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color: #fed7aa;
+    margin: 8px 0 12px;
+  }
+  .eq-input-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .eq-input {
+    background: #090e1a;
+    border: 2px solid var(--border);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-family: "Courier New", Courier, monospace;
+    width: 170px;
+    text-align: center;
+  }
+  .eq-input:focus { outline: none; border-color: var(--accent); }
+  .feedback-msg { margin-top: 8px; font-weight: 700; font-size: 0.93rem; }
+
+  /* Module 4: Battle Trainer */
+  .battle-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .streak-badge {
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: var(--green);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.92rem;
+  }
+  .task-box {
+    background: #090e1a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 18px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .task-label { font-size: 0.85rem; color: var(--accent); text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+  .task-expr { font-size: 1.9rem; font-weight: 800; font-family: "Courier New", Courier, monospace; margin-bottom: 16px; }
+  .answer-row { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hint-panel {
+    background: rgba(168, 85, 247, 0.1);
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    border-left: 4px solid var(--purple);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    text-align: left;
+    font-size: 0.94rem;
+  }
+
+  /* Promo Blocks (exact user branding) */
+  .win-banner {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(56, 189, 248, 0.15) 100%);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-top: 16px;
+    text-align: left;
+  }
+  .win-banner h4 { color: #4ade80; font-size: 1.05rem; margin-bottom: 6px; }
+  .win-banner p { font-size: 0.9rem; color: #e2e8f0; margin-bottom: 12px; }
+  .promo-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .promo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+  }
+  .tg-btn { background: #0284c7; color: #fff; }
+  .tg-btn:hover { background: #0369a1; }
+  .wa-btn { background: #16a34a; color: #fff; }
+  .wa-btn:hover { background: #15803d; }
+  .max-btn { background: #334155; color: #fff; border: 1px solid #475569; }
+  .max-btn:hover { background: #475569; }
+
+  .footer-promo {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--orange);
+    border-radius: 14px;
+    padding: 22px;
+    margin-top: 26px;
+  }
+  .footer-promo h3 { font-size: 1.15rem; color: #fff; margin-bottom: 6px; }
+  .footer-promo p { font-size: 0.92rem; color: #cbd5e1; margin-bottom: 14px; }
+
+  /* Floating Contact Button & Modal */
+  .fab-contact {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    box-shadow: 0 8px 20px rgba(249, 115, 22, 0.45);
+    cursor: pointer;
+    z-index: 90;
+  }
+  .fab-contact:hover { background: #ea580c; transform: translateY(-2px); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    max-width: 440px;
+    width: 100%;
+    padding: 22px;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+  .toast {
+    position: fixed;
+    bottom: 75px;
+    right: 20px;
+    background: var(--green);
+    color: #052e16;
+    font-weight: 800;
+    padding: 10px 16px;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    z-index: 120;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-title">
+      <h1>📐 ТРЕНАЖЁР: МИНУСЫ, СКОБКИ И УРАВНЕНИЯ (6 КЛАСС)</h1>
+      <p>Проект «Математика с Дмитрием Основиным» • Понятно, пошагово, без зубрёжки</p>
+    </div>
+    <div class="badge">Основин Д.И. • к.т.н.</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">1. Знаки на прямой</button>
+    <button class="tab-btn" onclick="switchTab(1)">2. Раскрытие скобок</button>
+    <button class="tab-btn" onclick="switchTab(2)">3. Уравнения по шагам</button>
+    <button class="tab-btn" onclick="switchTab(3)">4. Боевой тренажёр</button>
+  </div>
+
+  <!-- ================= MODULE 1: NUMBER LINE ================= -->
+  <div id="tab-0" class="card">
+    <h2>🌡️ Сложение и вычитание отрицательных чисел</h2>
+    <p class="subtitle">Главная ошибка 6 класса: путать «минус на минус» при умножении со сложением двух отрицательных чисел.</p>
+
+    <div class="rule-box">
+      <strong>Два золотых правила координатной прямой:</strong>
+      <ul>
+        <li><strong>Знак «+»</strong> — шагаем <strong>ВПРАВО</strong> (температура растёт, деньги прибавляются).</li>
+        <li><strong>Знак «−»</strong> — шагаем <strong>ВЛЕВО</strong> (холодает, мы тратим деньги).</li>
+        <li>Если оба числа с минусом (например, <code>−7 − 4</code>), мы уже в минусе и идём ещё левее: <strong>складываем модули и ставим общий минус</strong> (<code>−11</code>).</li>
+      </ul>
+    </div>
+
+    <div class="presets">
+      <button class="btn" onclick="setNL(-7, -4)">Ловушка: −7 − 4</button>
+      <button class="btn" onclick="setNL(-7, 10)">Через ноль: −7 + 10</button>
+      <button class="btn" onclick="setNL(5, -12)">Уход в минус: 5 − 12</button>
+      <button class="btn" onclick="setNL(-3, -6)">Два долга: −3 − 6</button>
+    </div>
+
+    <div class="nl-controls">
+      <div class="slider-group">
+        <label>Начальная точка (A): <span id="nl-a-val">-7</span></label>
+        <input type="range" id="nl-a" min="-15" max="15" value="-7" oninput="updateNL()">
+      </div>
+      <div class="slider-group">
+        <label>Шаг (B): <span id="nl-b-val">-4</span></label>
+        <input type="range" id="nl-b" min="-15" max="15" value="-4" oninput="updateNL()">
+      </div>
+    </div>
+
+    <div class="nl-visual">
+      <div class="nl-formula" id="nl-formula">−7 − 4 = −11</div>
+      <svg id="nl-svg" width="100%" height="125" viewBox="0 0 800 125"></svg>
+    </div>
+
+    <div class="nl-explain" id="nl-explain"></div>
+  </div>
+
+  <!-- ================= MODULE 2: BRACKETS ================= -->
+  <div id="tab-1" class="card hidden">
+    <h2>📦 Раскрытие скобок с минусом и плюсом</h2>
+    <p class="subtitle">Разбираем по шагам, почему минус перед скобкой меняет знак у КАЖДОГО слагаемого внутри.</p>
+
+    <div class="rule-box">
+      <strong>Правило раскрытия скобок:</strong>
+      <ul>
+        <li>Если перед скобкой стоит <strong>«+»</strong> — просто убираем скобки, <strong>знаки внутри не меняются</strong>.</li>
+        <li>Если перед скобкой стоит <strong>«−»</strong> — убираем скобки и этот минус, а <strong>у каждого числа внутри меняем знак на противоположный</strong> (<code>+</code> на <code>−</code>, а <code>−</code> на <code>+</code>).</li>
+      </ul>
+    </div>
+
+    <div class="presets">
+      <button class="btn" onclick="loadBracket(0)">Пример 1: 10 − (3x − 4)</button>
+      <button class="btn" onclick="loadBracket(1)">Пример 2: 8 − (2x + 5)</button>
+      <button class="btn" onclick="loadBracket(2)">Пример 3: 4 − 2(x − 3)</button>
+      <button class="btn" onclick="loadBracket(3)">Пример 4: 5 + (3x − 7)</button>
+    </div>
+
+    <div class="bracket-stage">
+      <div style="font-size:0.85rem; color:var(--muted);">Исходное выражение:</div>
+      <div class="expr-big" id="br-expr">10 − (3x − 4)</div>
+      <button class="btn btn-orange" id="br-next-btn" onclick="nextBracketStep()">Шаг 1: Раскрыть скобки</button>
+      <button class="btn" onclick="resetBracket()" style="margin-left:8px;">↺ Сбросить</button>
+
+      <div id="br-steps-container"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODULE 3: STEP-BY-STEP EQUATIONS ================= -->
+  <div id="tab-2" class="card hidden">
+    <h2>⚖️ Пошаговый разбор линейных уравнений</h2>
+    <p class="subtitle">Учимся решать любое уравнение 6 класса строго по алгоритму из 3 простых шагов.</p>
+
+    <div class="rule-box">
+      <strong>Алгоритм решения линейного уравнения:</strong>
+      <ul>
+        <li><strong>Шаг 1 (Сортировка):</strong> Все слагаемые с <code>x</code> собираем <strong>слева</strong> от знака <code>=</code>, а обычные числа — <strong>справа</strong>. При переносе через <code>=</code> знак слагаемого <strong>меняется на противоположный</strong>!</li>
+        <li><strong>Шаг 2 (Упрощение):</strong> Считаем, сколько <code>x</code> получилось слева и какое число получилось справа.</li>
+        <li><strong>Шаг 3 (Деление):</strong> Делим правое число на коэффициент перед <code>x</code> (правое делим на левое!).</li>
+      </ul>
+    </div>
+
+    <div class="presets">
+      <button class="btn" onclick="selectEqPreset(0)">Уровень 1: 5x − 7 = 2x + 8</button>
+      <button class="btn" onclick="selectEqPreset(1)">Уровень 2: 3x + 11 = 7x − 5</button>
+      <button class="btn" onclick="selectEqPreset(2)">Уровень 3: 4 − 2(x + 3) = 5x − 9</button>
+      <button class="btn btn-primary" onclick="generateRandomEq()">🎲 Новое уравнение</button>
+    </div>
+
+    <div class="eq-header-bar">
+      <div>
+        <div style="font-size:0.8rem; color:var(--muted);">Решаем уравнение:</div>
+        <div class="eq-main-text" id="eq-title">5x − 7 = 2x + 8</div>
+      </div>
+      <button class="btn" onclick="showFullEqSolution()">💡 Показать весь разбор сразу</button>
+    </div>
+
+    <div id="eq-steps-wrapper"></div>
+  </div>
+
+  <!-- ================= MODULE 4: BATTLE TRAINER ================= -->
+  <div id="tab-3" class="card hidden">
+    <div class="battle-top">
+      <div>
+        <h2>🎯 Боевой тренажёр с проверкой</h2>
+        <p class="subtitle" style="margin-bottom:0;">Реши пример на черновике и впиши итоговый ответ.</p>
+      </div>
+      <div class="streak-badge">🔥 Серия побед: <span id="streak-count">0</span></div>
+    </div>
+
+    <div class="presets">
+      <button class="btn btn-primary" id="lvl-btn-1" onclick="setBattleLevel(1)">Уровень 1: Знаки (−7 − 4)</button>
+      <button class="btn" id="lvl-btn-2" onclick="setBattleLevel(2)">Уровень 2: Скобки с минусом</button>
+      <button class="btn" id="lvl-btn-3" onclick="setBattleLevel(3)">Уровень 3: Уравнения (найти x)</button>
+    </div>
+
+    <div class="task-box">
+      <div class="task-label" id="battle-type">Уровень 1 • Вычисли значение</div>
+      <div class="task-expr" id="battle-expr">−8 − 5 = ?</div>
+
+      <div class="answer-row">
+        <input type="text" id="battle-input" class="eq-input" placeholder="Твой ответ" onkeydown="if(event.key==='Enter') checkBattle()">
+        <button class="btn btn-green" onclick="checkBattle()">Проверить</button>
+        <button class="btn" onclick="newBattleTask()">Следующий ➔</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <button class="btn" onclick="toggleBattleHint()">💡 Подсказка от Основина Дмитрия Ивановича (к.т.н.)</button>
+      </div>
+
+      <div id="battle-hint" class="hint-panel hidden"></div>
+      <div id="battle-feedback" class="feedback-msg"></div>
+
+      <!-- WIN BANNER WITH BRANDING -->
+      <div id="battle-win-banner" class="win-banner hidden">
+        <h4>🏆 Отличная работа! Проект «Математика с Дмитрием Основиным»</h4>
+        <p>Хотите так же уверенно щёлкать любые задачи, контрольные и ВПР без зубрёжки? Записывайтесь на индивидуальные занятия по математике (5–11 классы, ОГЭ/ЕГЭ) к кандидату технических наук!</p>
+        <div class="promo-actions">
+          <a href="https://t.me/Dimaa_on" target="_blank" class="promo-link tg-btn">✈️ Написать в Telegram (@Dimaa_on)</a>
+          <a href="https://wa.me/79222088339" target="_blank" class="promo-link wa-btn">💬 Написать в WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BOTTOM PROMO CARD ================= -->
+  <div class="footer-promo">
+    <h3>Математика с Дмитрием Основиным • Кандидат технических наук (Ph.D.)</h3>
+    <p>Помогаю ученикам 5–11 классов понять логику математики, закрыть пробелы без стресса и выйти на твёрдые «4» и «5». Опыт преподавания в техническом вузе и подготовки к олимпиадам.</p>
+    <div class="promo-actions">
+      <a href="https://t.me/Dimaa_on" target="_blank" class="promo-link tg-btn">✈️ Telegram: @Dimaa_on</a>
+      <a href="https://wa.me/79222088339" target="_blank" class="promo-link wa-btn">💬 WhatsApp</a>
+      <button class="promo-link max-btn" onclick="copyMaxPhone()">📋 Скопировать номер для MAX (+7-922-208-83-39)</button>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING BUTTON -->
+<button class="fab-contact" onclick="openModal()">💬 Задать вопрос преподавателю</button>
+
+<!-- CONTACT MODAL -->
+<div id="contact-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <h3 style="margin-bottom:8px; color:#fff;">Связаться с преподавателем</h3>
+    <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
+      <strong>Основин Дмитрий Иванович</strong> — кандидат технических наук (Ph.D.). Отвечу на вопросы по обучению, пробному уроку и подготовке к экзаменам.
+    </p>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <a href="https://t.me/Dimaa_on" target="_blank" class="promo-link tg-btn" style="justify-content:center;">✈️ Открыть Telegram (@Dimaa_on)</a>
+      <a href="https://wa.me/79222088339" target="_blank" class="promo-link wa-btn" style="justify-content:center;">💬 Открыть WhatsApp</a>
+      <button class="promo-link max-btn" style="justify-content:center;" onclick="copyMaxPhone()">📋 Скопировать телефон / MAX: +7-922-208-83-39</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden">Скопировано: +7-922-208-83-39</div>
+
+<script>
+/* ================= TABS ================= */
+function switchTab(idx) {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('tab-' + i).classList.toggle('hidden', i !== idx);
+    document.querySelectorAll('.tab-btn')[i].classList.toggle('active', i === idx);
+  }
+}
+
+/* ================= MODULE 1: NUMBER LINE ================= */
+function fmtSign(n) { return n < 0 ? '−' + Math.abs(n) : '' + n; }
+
+function setNL(a, b) {
+  document.getElementById('nl-a').value = a;
+  document.getElementById('nl-b').value = b;
+  updateNL();
+}
+
+function updateNL() {
+  const a = parseInt(document.getElementById('nl-a').value, 10);
+  const b = parseInt(document.getElementById('nl-b').value, 10);
+  const res = a + b;
+
+  document.getElementById('nl-a-val').textContent = fmtSign(a);
+  document.getElementById('nl-b-val').textContent = (b >= 0 ? '+' : '−') + Math.abs(b);
+
+  const opStr = b >= 0 ? ' + ' + b : ' − ' + Math.abs(b);
+  document.getElementById('nl-formula').innerHTML =
+    `<span style="color:#38bdf8">${fmtSign(a)}</span>${opStr} = <span style="color:#22c55e">${fmtSign(res)}</span>`;
+
+  let exp = '';
+  if (b === 0) {
+    exp = `Мы стоим в точке <strong>${fmtSign(a)}</strong> и никуда не двигаемся. Ответ: <strong>${fmtSign(res)}</strong>.`;
+  } else if (a < 0 && b < 0) {
+    exp = `Оба числа отрицательные! Мы уже в минусе (<strong>${fmtSign(a)}</strong>) и шагаем ещё на <strong>${Math.abs(b)}</strong> шага <strong>ВЛЕВО</strong>. Складываем числа (${Math.abs(a)} + ${Math.abs(b)} = ${Math.abs(res)}) и ставим общий минус: <strong>${fmtSign(res)}</strong>.`;
+  } else if (b > 0) {
+    exp = `Стартуем из точки <strong>${fmtSign(a)}</strong>. Знак <strong>«+»</strong> означает движение <strong>ВПРАВО</strong> на <strong>${b}</strong> ед. Попадаем в точку <strong>${fmtSign(res)}</strong>.`;
+  } else {
+    exp = `Стартуем из точки <strong>${fmtSign(a)}</strong>. Знак <strong>«−»</strong> означает движение <strong>ВЛЕВО</strong> на <strong>${Math.abs(b)}</strong> ед. Попадаем в точку <strong>${fmtSign(res)}</strong>.`;
+  }
+  document.getElementById('nl-explain').innerHTML = exp;
+
+  // Draw SVG
+  const svg = document.getElementById('nl-svg');
+  const minV = -20, maxV = 20;
+  const mapX = (v) => 40 + ((v - minV) / (maxV - minV)) * 720;
+
+  let html = `<line x1="25" y1="82" x2="775" y2="82" stroke="#475569" stroke-width="2"/>`;
+  for (let v = minV; v <= maxV; v++) {
+    const x = mapX(v);
+    const isZero = v === 0;
+    const isFive = v % 5 === 0;
+    const h = isZero ? 14 : (isFive ? 10 : 5);
+    const col = isZero ? '#f97316' : (isFive ? '#cbd5e1' : '#475569');
+    html += `<line x1="${x}" y1="${82 - h}" x2="${x}" y2="${82 + h}" stroke="${col}" stroke-width="${isZero ? 2.5 : 1.5}"/>`;
+    if (isFive) {
+      html += `<text x="${x}" y="110" fill="${isZero ? '#f97316' : '#94a3b8'}" font-size="12" font-weight="bold" text-anchor="middle">${fmtSign(v)}</text>`;
+    }
+  }
+
+  const clampedRes = Math.max(minV, Math.min(maxV, res));
+  const x1 = mapX(a);
+  const x2 = mapX(clampedRes);
+  const midX = (x1 + x2) / 2;
+  const arcY = 82 - Math.min(55, Math.max(22, Math.abs(x2 - x1) * 0.25));
+  const arcColor = b >= 0 ? '#22c55e' : '#ef4444';
+
+  if (b !== 0) {
+    html += `<path d="M ${x1} 74 Q ${midX} ${arcY} ${x2} 74" fill="none" stroke="${arcColor}" stroke-width="3" stroke-dasharray="5,3"/>`;
+    html += `<text x="${midX}" y="${arcY - 4}" fill="${arcColor}" font-size="13" font-weight="bold" text-anchor="middle">${b > 0 ? '+' + b : '−' + Math.abs(b)}</text>`;
+  }
+  html += `<circle cx="${x1}" cy="82" r="6" fill="#38bdf8"/>`;
+  html += `<circle cx="${x2}" cy="82" r="7" fill="#22c55e" stroke="#fff" stroke-width="2"/>`;
+  svg.innerHTML = html;
+}
+
+/* ================= MODULE 2: BRACKETS ================= */
+const bracketExamples = [
+  {
+    expr: '10 − (3x − 4)',
+    steps: [
+      {
+        title: 'Шаг 1. Раскрываем скобки (перед скобкой МИНУС!)',
+        math: '10 − 3x + 4',
+        desc: 'Перед скобкой стоит минус, поэтому убираем скобки и меняем ВСЕ знаки внутри: было +3x → стало −3x; было −4 → стало +4.'
+      },
+      {
+        title: 'Шаг 2. Складываем похожие числа (10 и +4)',
+        math: '14 − 3x',
+        desc: 'Числа 10 и +4 можно сложить: 10 + 4 = 14. Выражение −3x оставляем без изменений.'
+      }
+    ]
+  },
+  {
+    expr: '8 − (2x + 5)',
+    steps: [
+      {
+        title: 'Шаг 1. Раскрываем скобки (перед скобкой МИНУС!)',
+        math: '8 − 2x − 5',
+        desc: 'Меняем знаки обоих слагаемых внутри скобки: +2x превращается в −2x, а +5 превращается в −5.'
+      },
+      {
+        title: 'Шаг 2. Приводим подобные слагаемые (8 и −5)',
+        math: '3 − 2x',
+        desc: 'Считаем обычные числа: 8 − 5 = 3. Итоговый ответ: 3 − 2x.'
+      }
+    ]
+  },
+  {
+    expr: '4 − 2(x − 3)',
+    steps: [
+      {
+        title: 'Шаг 1. Умножаем −2 на КАЖДОЕ число в скобках',
+        math: '4 − 2x + 6',
+        desc: 'Внимание на знаки! (−2) · x = −2x. Затем (−2) · (−3) = +6 (минус на минус при умножении даёт плюс!).'
+      },
+      {
+        title: 'Шаг 2. Складываем числа 4 и +6',
+        math: '10 − 2x',
+        desc: '4 + 6 = 10. Получаем упрощённое выражение: 10 − 2x.'
+      }
+    ]
+  },
+  {
+    expr: '5 + (3x − 7)',
+    steps: [
+      {
+        title: 'Шаг 1. Раскрываем скобки (перед скобкой ПЛЮС)',
+        math: '5 + 3x − 7',
+        desc: 'Перед скобкой стоит плюс — это безопасный случай. Просто убираем скобки, знаки внутри остаются прежними.'
+      },
+      {
+        title: 'Шаг 2. Считаем числа 5 и −7',
+        math: '3x − 2',
+        desc: '5 − 7 = −2. Получаем 3x − 2.'
+      }
+    ]
+  }
+];
+
+let curBracketIdx = 0;
+let curBracketStep = 0;
+
+function loadBracket(idx) {
+  curBracketIdx = idx;
+  curBracketStep = 0;
+  document.getElementById('br-expr').textContent = bracketExamples[idx].expr;
+  document.getElementById('br-steps-container').innerHTML = '';
+  const btn = document.getElementById('br-next-btn');
+  btn.disabled = false;
+  btn.textContent = 'Шаг 1: Раскрыть скобки';
+}
+
+function nextBracketStep() {
+  const ex = bracketExamples[curBracketIdx];
+  if (curBracketStep >= ex.steps.length) return;
+  const st = ex.steps[curBracketStep];
+  const div = document.createElement('div');
+  div.className = 'step-card';
+  div.innerHTML = `
+    <div class="step-title">${st.title}</div>
+    <div class="step-math">${st.math}</div>
+    <div class="step-desc">${st.desc}</div>
+  `;
+  document.getElementById('br-steps-container').appendChild(div);
+  curBracketStep++;
+  const btn = document.getElementById('br-next-btn');
+  if (curBracketStep < ex.steps.length) {
+    btn.textContent = 'Шаг 2: Упростить выражение';
+  } else {
+    btn.textContent = '✅ Готово!';
+    btn.disabled = true;
+  }
+}
+
+function resetBracket() { loadBracket(curBracketIdx); }
+
+/* ================= MODULE 3: LINEAR EQUATIONS ================= */
+/*
+  Let's represent equations cleanly and verify EVERY arithmetic step mathematically!
+  Type A: a*x + b = c*x + d   (where a != c and (d - b) % (a - c) === 0)
+  Type B: k + m*(x + p) = c*x + d  (with brackets!)
+*/
+let currentEq = null;
+
+const eqPresets = [
+  {
+    hasBrackets: false,
+    title: '5x − 7 = 2x + 8',
+    afterBrackets: '5x − 7 = 2x + 8',
+    step1Hint: 'Переносим 2x влево со знаком «−», а −7 вправо со знаком «+».',
+    step1ExpectedLeft: '5x-2x',
+    step1ExpectedRight: '8+7',
+    step1Display: '5x − 2x = 8 + 7',
+    coefX: 3,
+    rhsVal: 15,
+    xVal: 5
+  },
+  {
+    hasBrackets: false,
+    title: '3x + 11 = 7x − 5',
+    afterBrackets: '3x + 11 = 7x − 5',
+    step1Hint: 'Переносим 7x влево (станет −7x), а +11 вправо (станет −11).',
+    step1ExpectedLeft: '3x-7x',
+    step1ExpectedRight: '-5-11',
+    step1Display: '3x − 7x = −5 − 11',
+    coefX: -4,
+    rhsVal: -16,
+    xVal: 4
+  },
+  {
+    hasBrackets: true,
+    title: '4 − 2(x + 3) = 5x − 9',
+    bracketHint: 'Умножаем −2 на x и на +3: получаем 4 − 2x − 6 = 5x − 9 (или −2x − 2 = 5x − 9).',
+    afterBrackets: '4 − 2x − 6 = 5x − 9',
+    step1Hint: 'Все x переносим влево (−2x − 5x), все числа вправо (−9 − 4 + 6).',
+    step1Display: '−2x − 5x = −9 − 4 + 6',
+    coefX: -7,
+    rhsVal: -7,
+    xVal: 1
+  }
+];
+
+function selectEqPreset(idx) {
+  currentEq = eqPresets[idx];
+  renderEqSteps();
+}
+
+function generateRandomEq() {
+  // Generate guaranteed integer solution: a*x + b = c*x + d
+  const xAns = [-5, -4, -3, -2, 2, 3, 4, 5, 6][Math.floor(Math.random() * 9)];
+  let a = [2, 3, 4, 5, 6, -2, -3][Math.floor(Math.random() * 7)];
+  let c = [1, 2, 3, 4, -1, -2][Math.floor(Math.random() * 6)];
+  if (a === c) a += 2;
+  const b = [-9, -7, -5, -4, 3, 4, 6, 8][Math.floor(Math.random() * 8)];
+  // Since a*xAns + b = c*xAns + d  =>  d = (a - c)*xAns + b
+  const d = (a - c) * xAns + b;
+
+  const fmtTermX = (k) => k === 1 ? 'x' : (k === -1 ? '−x' : (k < 0 ? '−' + Math.abs(k) + 'x' : k + 'x'));
+  const fmtAdd = (n) => n >= 0 ? ' + ' + n : ' − ' + Math.abs(n);
+  const fmtSignedX = (k) => {
+    if (k === 1) return '+ x';
+    if (k === -1) return '− x';
+    return k > 0 ? '+ ' + k + 'x' : '− ' + Math.abs(k) + 'x';
+  };
+  const fmtSignedNum = (n) => n >= 0 ? '+ ' + n : '− ' + Math.abs(n);
+
+  const title = `${fmtTermX(a)}${fmtAdd(b)} = ${fmtTermX(c)}${fmtAdd(d)}`;
+  const movedC = -c;
+  const movedB = -b;
+  const step1Display = `${fmtTermX(a)} ${fmtSignedX(movedC)} = ${fmtSign(d)} ${fmtSignedNum(movedB)}`;
+  const coefX = a - c;
+  const rhsVal = d - b;
+
+  currentEq = {
+    hasBrackets: false,
+    title: title,
+    afterBrackets: title,
+    step1Hint: `Переносим ${fmtTermX(c)} в левую часть (меняем знак на противоположный), а ${fmtSignedNum(b)} переносим в правую часть (тоже меняем знак!).`,
+    step1Display: step1Display,
+    coefX: coefX,
+    rhsVal: rhsVal,
+    xVal: xAns
+  };
+  renderEqSteps();
+}
+
+function renderEqSteps() {
+  document.getElementById('eq-title').textContent = currentEq.title;
+  const wrap = document.getElementById('eq-steps-wrapper');
+  wrap.innerHTML = '';
+
+  if (currentEq.hasBrackets) {
+    wrap.innerHTML += `
+      <div class="eq-step-box done-step">
+        <div class="step-title">Подготовка • Раскрываем скобки</div>
+        <div class="eq-rule-hint">${currentEq.bracketHint}</div>
+        <div class="step-math">${currentEq.afterBrackets}</div>
+      </div>
+    `;
+  }
+
+  // Step 1: Sorting
+  wrap.innerHTML += `
+    <div class="eq-step-box active-step" id="eq-box-1">
+      <div class="step-title">Шаг 1 • Переносим «иксы» влево, а числа — вправо</div>
+      <div class="eq-rule-hint">💡 Правило: при переносе через знак «=» слагаемое меняет свой знак на противоположный.<br>${currentEq.step1Hint}</div>
+      <div id="eq-step1-reveal" class="hidden" style="margin-top:8px;">
+        <div style="font-size:0.85rem; color:var(--green); font-weight:700;">✅ Верная запись после переноса:</div>
+        <div class="step-math" style="color:#4ade80;">${currentEq.step1Display}</div>
+      </div>
+      <button class="btn btn-primary" id="eq-btn-1" onclick="revealEqStep1()">Выполнить перенос слагаемых ➔</button>
+    </div>
+  `;
+
+  // Step 2: Combine like terms
+  const coefStr = currentEq.coefX === 1 ? 'x' : (currentEq.coefX === -1 ? '−x' : fmtSign(currentEq.coefX) + 'x');
+  wrap.innerHTML += `
+    <div class="eq-step-box" id="eq-box-2">
+      <div class="step-title">Шаг 2 • Считаем левую и правую части (приводим подобные)</div>
+      <div class="eq-rule-hint">Посчитай, сколько <code>x</code> получилось слева и какое число получилось справа.</div>
+      <div class="eq-input-row">
+        <input type="text" id="eq-in-coef" class="eq-input" style="width:95px;" placeholder="?">
+        <span style="font-size:1.3rem; font-weight:800;">· x =</span>
+        <input type="text" id="eq-in-rhs" class="eq-input" style="width:95px;" placeholder="?">
+        <button class="btn btn-green" onclick="checkEqStep2()">Проверить шаг 2</button>
+        <button class="btn" onclick="hintEqStep2()">Подсказка</button>
+      </div>
+      <div id="eq-fb-2" class="feedback-msg"></div>
+    </div>
+  `;
+
+  // Step 3: Final division
+  wrap.innerHTML += `
+    <div class="eq-step-box" id="eq-box-3">
+      <div class="step-title">Шаг 3 • Находим корень x</div>
+      <div class="eq-rule-hint">💡 Правило: чтобы найти неизвестный множитель <code>x</code>, нужно <strong>правое число разделить на коэффициент перед x</strong> (<code>${fmtSign(currentEq.rhsVal)} : (${fmtSign(currentEq.coefX)})</code>).</div>
+      <div class="eq-input-row">
+        <span style="font-size:1.3rem; font-weight:800;">x =</span>
+        <input type="text" id="eq-in-x" class="eq-input" style="width:120px;" placeholder="Ответ" onkeydown="if(event.key==='Enter') checkEqStep3()">
+        <button class="btn btn-green" onclick="checkEqStep3()">Проверить ответ</button>
+      </div>
+      <div id="eq-fb-3" class="feedback-msg"></div>
+    </div>
+  `;
+}
+
+function normalizeNum(str) {
+  return parseFloat(str.trim().replace('−', '-').replace(',', '.'));
+}
+
+function revealEqStep1() {
+  document.getElementById('eq-step1-reveal').classList.remove('hidden');
+  document.getElementById('eq-btn-1').classList.add('hidden');
+  document.getElementById('eq-box-1').classList.remove('active-step');
+  document.getElementById('eq-box-1').classList.add('done-step');
+  document.getElementById('eq-box-2').classList.add('active-step');
+}
+
+function hintEqStep2() {
+  revealEqStep1();
+  document.getElementById('eq-in-coef').value = currentEq.coefX;
+  document.getElementById('eq-in-rhs').value = currentEq.rhsVal;
+  checkEqStep2();
+}
+
+function checkEqStep2() {
+  revealEqStep1();
+  const cVal = normalizeNum(document.getElementById('eq-in-coef').value);
+  const rVal = normalizeNum(document.getElementById('eq-in-rhs').value);
+  const fb = document.getElementById('eq-fb-2');
+
+  if (cVal === currentEq.coefX && rVal === currentEq.rhsVal) {
+    fb.style.color = '#4ade80';
+    fb.textContent = `✅ Верно! Получилось уравнение: ${fmtSign(currentEq.coefX)}x = ${fmtSign(currentEq.rhsVal)}. Переходим к Шагу 3!`;
+    document.getElementById('eq-box-2').classList.remove('active-step');
+    document.getElementById('eq-box-2').classList.add('done-step');
+    document.getElementById('eq-box-3').classList.add('active-step');
+  } else {
+    fb.style.color = '#f87171';
+    fb.textContent = '❌ Проверь знаки при сложении! Посмотри на запись в Шаге 1 и посчитай заново.';
+  }
+}
+
+function checkEqStep3() {
+  const xIn = normalizeNum(document.getElementById('eq-in-x').value);
+  const fb = document.getElementById('eq-fb-3');
+  if (xIn === currentEq.xVal) {
+    fb.style.color = '#4ade80';
+    fb.innerHTML = `🎉 Блестяще! x = ${fmtSign(currentEq.xVal)} — это абсолютно точный корень уравнения!`;
+    document.getElementById('eq-box-3').classList.remove('active-step');
+    document.getElementById('eq-box-3').classList.add('done-step');
+  } else {
+    fb.style.color = '#f87171';
+    fb.textContent = `❌ Неверно. Раздели ${fmtSign(currentEq.rhsVal)} на ${fmtSign(currentEq.coefX)} (не забудь правило знаков при делении!).`;
+  }
+}
+
+function showFullEqSolution() {
+  revealEqStep1();
+  document.getElementById('eq-in-coef').value = currentEq.coefX;
+  document.getElementById('eq-in-rhs').value = currentEq.rhsVal;
+  checkEqStep2();
+  document.getElementById('eq-in-x').value = currentEq.xVal;
+  checkEqStep3();
+}
+
+/* ================= MODULE 4: BATTLE TRAINER ================= */
+let battleLevel = 1;
+let battleAns = 0;
+let battleHintText = '';
+let streak = 0;
+
+function setBattleLevel(lvl) {
+  battleLevel = lvl;
+  [1, 2, 3].forEach(i => {
+    document.getElementById('lvl-btn-' + i).classList.toggle('btn-primary', i === lvl);
+  });
+  newBattleTask();
+}
+
+function randFrom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function newBattleTask() {
+  document.getElementById('battle-input').value = '';
+  document.getElementById('battle-feedback').textContent = '';
+  document.getElementById('battle-hint').classList.add('hidden');
+  document.getElementById('battle-win-banner').classList.add('hidden');
+
+  if (battleLevel === 1) {
+    document.getElementById('battle-type').textContent = 'Уровень 1 • Сложение и вычитание с минусами';
+    const a = randFrom([-12, -9, -8, -7, -6, -5, -4, 3, 4, 6]);
+    const b = randFrom([-9, -7, -6, -5, -4, -3, 4, 5, 8, 11]);
+    battleAns = a + b;
+    const op = b >= 0 ? ' + ' + b : ' − ' + Math.abs(b);
+    document.getElementById('battle-expr').textContent = `${fmtSign(a)}${op} = ?`;
+    battleHintText = b < 0
+      ? `Стартуем из точки ${fmtSign(a)} и двигаемся ВЛЕВО на ${Math.abs(b)} шагов.`
+      : `Стартуем из точки ${fmtSign(a)} и двигаемся ВПРАВО на ${b} шагов.`;
+  } else if (battleLevel === 2) {
+    document.getElementById('battle-type').textContent = 'Уровень 2 • Вычисли значение со скобками';
+    const a = randFrom([10, 12, 15, 8, 6]);
+    const b = randFrom([3, 4, 5, 7]);
+    const c = randFrom([2, 3, 4, 6]);
+    // Expression: a - (b - c) = a - b + c
+    battleAns = a - b + c;
+    document.getElementById('battle-expr').textContent = `${a} − (${b} − ${c}) = ?`;
+    battleHintText = `Перед скобкой стоит МИНУС! Раскрываем скобки и меняем знаки внутри: ${a} − ${b} + ${c} = ${battleAns}.`;
+  } else {
+    document.getElementById('battle-type').textContent = 'Уровень 3 • Реши уравнение (впиши чему равен x)';
+    const xVal = randFrom([-4, -3, -2, 2, 3, 4, 5, 6]);
+    let a = randFrom([3, 4, 5, 6]);
+    let c = randFrom([1, 2, -1, -2]);
+    if (a === c) a += 2;
+    const b = randFrom([-8, -6, -4, 3, 5, 7]);
+    const d = (a - c) * xVal + b;
+    battleAns = xVal;
+
+    const fmtX = (k) => k === 1 ? 'x' : (k === -1 ? '−x' : (k < 0 ? '−' + Math.abs(k) + 'x' : k + 'x'));
+    const fmtN = (n) => n >= 0 ? ' + ' + n : ' − ' + Math.abs(n);
+    document.getElementById('battle-expr').textContent = `${fmtX(a)}${fmtN(b)} = ${fmtX(c)}${fmtN(d)}`;
+    battleHintText = `Перенеси ${fmtX(c)} влево со сменой знака, а ${fmtN(b)} — вправо со сменой знака. Получишь ${fmtSign(a - c)}x = ${fmtSign(d - b)}, откуда x = ${fmtSign(d - b)} : (${fmtSign(a - c)}).`;
+  }
+}
+
+function toggleBattleHint() {
+  const h = document.getElementById('battle-hint');
+  h.innerHTML = `<strong>💡 Подсказка от Основина Дмитрия Ивановича (к.т.н.):</strong><br>${battleHintText}`;
+  h.classList.toggle('hidden');
+}
+
+function checkBattle() {
+  const val = normalizeNum(document.getElementById('battle-input').value);
+  const fb = document.getElementById('battle-feedback');
+  if (isNaN(val)) {
+    fb.style.color = '#facc15';
+    fb.textContent = '⚠️ Введи число в поле ответа!';
+    return;
+  }
+  if (val === battleAns) {
+    streak++;
+    document.getElementById('streak-count').textContent = streak;
+    fb.style.color = '#4ade80';
+    fb.textContent = `✅ Верно! Точный ответ: ${fmtSign(battleAns)}.`;
+    document.getElementById('battle-win-banner').classList.remove('hidden');
+  } else {
+    streak = 0;
+    document.getElementById('streak-count').textContent = streak;
+    fb.style.color = '#f87171';
+    fb.textContent = '❌ Ошибка! Проверь знаки или нажми кнопку подсказки выше.';
+  }
+}
+
+/* ================= MODAL & COPY ================= */
+function openModal() { document.getElementById('contact-modal').classList.remove('hidden'); }
+function closeModal() { document.getElementById('contact-modal').classList.add('hidden'); }
+function copyMaxPhone() {
+  navigator.clipboard.writeText('+7-922-208-83-39').catch(() => {});
+  const t = document.getElementById('toast');
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 2500);
+}
+
+/* Init */
+updateNL();
+loadBracket(0);
+selectEqPreset(0);
+newBattleTask();
+</script>
+</body>
+</html>

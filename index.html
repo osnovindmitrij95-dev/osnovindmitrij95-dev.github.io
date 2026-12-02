@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: Улитка и Колодец 🐌 — Математика с Дмитрием Основиным</title>
+<style>
+:root {
+  --bg-dark: #100b26;
+  --bg-card: #1d1542;
+  --bg-card-light: #281d59;
+  --accent-yellow: #ffd166;
+  --accent-cyan: #00f5d4;
+  --accent-pink: #ff4d8d;
+  --accent-purple: #9b5de5;
+  --text-main: #ffffff;
+  --text-muted: #c2b9e8;
+  --wall-stone: #3d346b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background-color: var(--bg-dark);
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(155, 93, 229, 0.25) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(0, 245, 212, 0.2) 0%, transparent 45%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 20px 80px 20px;
+  overflow-x: hidden;
+}
+
+.container {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Author Top Bar */
+.author-banner {
+  background: linear-gradient(90deg, rgba(40, 29, 89, 0.9), rgba(29, 21, 66, 0.95));
+  border: 1px solid rgba(0, 245, 212, 0.35);
+  border-radius: 16px;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.brand-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  letter-spacing: 0.3px;
+}
+
+.brand-slogan {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.brand-badge {
+  background: rgba(255, 209, 102, 0.14);
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  color: var(--accent-yellow);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+/* Header */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-card);
+  border: 2px solid rgba(155, 93, 229, 0.4);
+  border-radius: 20px;
+  padding: 16px 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-badge {
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 26px;
+  box-shadow: 0 4px 15px rgba(255, 77, 141, 0.4);
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  background: linear-gradient(90deg, #fff, var(--accent-yellow));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.stats-bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.stat-pill {
+  background: var(--bg-card-light);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-pill span.val {
+  color: var(--accent-yellow);
+  font-size: 16px;
+}
+
+/* Task Description Card */
+.task-card {
+  background: linear-gradient(135deg, rgba(40, 29, 89, 0.95), rgba(29, 21, 66, 0.95));
+  border: 2px solid var(--accent-cyan);
+  border-radius: 20px;
+  padding: 20px 24px;
+  box-shadow: 0 8px 25px rgba(0, 245, 212, 0.15);
+  position: relative;
+}
+
+.task-tag {
+  display: inline-block;
+  background: var(--accent-cyan);
+  color: #0b0719;
+  font-weight: 800;
+  font-size: 12px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+}
+
+.task-text {
+  font-size: 18px;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+.highlight-num {
+  color: var(--accent-yellow);
+  font-weight: 800;
+  background: rgba(255, 209, 102, 0.15);
+  padding: 2px 8px;
+  border-radius: 8px;
+}
+
+.highlight-up {
+  color: var(--accent-cyan);
+  font-weight: 800;
+}
+
+.highlight-down {
+  color: var(--accent-pink);
+  font-weight: 800;
+}
+
+/* Main Workspace Grid */
+.workspace {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+}
+
+@media (max-width: 780px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Well Visualization Panel */
+.well-panel {
+  background: var(--bg-card);
+  border: 2px solid rgba(155, 93, 229, 0.35);
+  border-radius: 24px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  min-height: 460px;
+  overflow: hidden;
+  transition: background 0.8s ease;
+}
+
+.well-panel.night-mode {
+  background: #0d0821;
+  border-color: #4a3b9c;
+}
+
+.sky-indicator {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 5;
+  margin-bottom: 10px;
+}
+
+.day-badge {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.celestial {
+  font-size: 28px;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.well-scene {
+  position: relative;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-top: 36px;
+  padding-bottom: 16px;
+}
+
+/* Finish Line */
+.finish-banner {
+  position: absolute;
+  top: 10px;
+  width: 85%;
+  border-top: 3px dashed var(--accent-yellow);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent-yellow);
+  z-index: 4;
+}
+
+/* Well Shaft + Scale */
+.well-wrapper {
+  display: flex;
+  align-items: stretch;
+  height: 340px;
+  width: 260px;
+  position: relative;
+}
+
+/* Ruler / Scale */
+.ruler {
+  width: 58px;
+  height: 100%;
+  position: relative;
+  border-right: 3px solid var(--accent-cyan);
+  margin-right: 12px;
+}
+
+.tick {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  transform: translateY(50%);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.tick.major {
+  color: #fff;
+  font-size: 13px;
+}
+
+.tick-line {
+  width: 10px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.4);
+  margin-left: 6px;
+}
+
+.tick.major .tick-line {
+  width: 16px;
+  height: 3px;
+  background: var(--accent-cyan);
+}
+
+/* Shaft */
+.shaft {
+  flex: 1;
+  background: linear-gradient(180deg, rgba(61, 52, 107, 0.35) 0%, rgba(25, 18, 56, 0.9) 100%);
+  border-left: 6px solid var(--wall-stone);
+  border-right: 6px solid var(--wall-stone);
+  border-bottom: 8px solid var(--wall-stone);
+  border-radius: 0 0 16px 16px;
+  position: relative;
+  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.6);
+}
+
+.height-trail {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(180deg, rgba(0, 245, 212, 0.28), rgba(155, 93, 229, 0.15));
+  border-top: 2px solid var(--accent-cyan);
+  height: 0%;
+  transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Snail Character */
+.snail-box {
+  position: absolute;
+  left: 50%;
+  bottom: 0%;
+  transform: translate(-50%, 0%);
+  transition: bottom 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.snail-emoji {
+  font-size: 42px;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+  display: inline-block;
+  transform-origin: center bottom;
+}
+
+.snail-climbing {
+  animation: wiggleUp 0.6s ease;
+}
+
+.snail-sliding {
+  animation: slideDown 0.6s ease;
+}
+
+.snail-win {
+  animation: victoryBounce 0.8s infinite alternate;
+}
+
+@keyframes wiggleUp {
+  0% { transform: scale(1) rotate(0deg); }
+  30% { transform: scale(1.15, 0.9) rotate(-8deg); }
+  65% { transform: scale(0.92, 1.12) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes slideDown {
+  0% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(6px) rotate(12deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes victoryBounce {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-14px) scale(1.15); }
+}
+
+.snail-tag {
+  background: var(--accent-yellow);
+  color: #100b26;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+  margin-bottom: 2px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+}
+
+/* Controls & Answer Panel */
+.control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-box {
+  background: var(--bg-card);
+  border: 2px solid rgba(155, 93, 229, 0.35);
+  border-radius: 22px;
+  padding: 20px;
+}
+
+.panel-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin-bottom: 14px;
+}
+
+.sim-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+button {
+  border: none;
+  border-radius: 14px;
+  padding: 13px 16px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+button:active {
+  transform: scale(0.96);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-step {
+  background: linear-gradient(135deg, var(--accent-cyan), #00bbf9);
+  color: #0b0719;
+  box-shadow: 0 4px 15px rgba(0, 245, 212, 0.3);
+}
+
+.btn-reset {
+  background: var(--bg-card-light);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.sim-log {
+  margin-top: 12px;
+  background: rgba(16, 11, 38, 0.6);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: var(--text-muted);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+/* Answer Input */
+.answer-row {
+  display: flex;
+  gap: 10px;
+}
+
+input[type="number"] {
+  flex: 1;
+  background: var(--bg-dark);
+  border: 2px solid rgba(155, 93, 229, 0.5);
+  border-radius: 14px;
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input[type="number"]:focus {
+  border-color: var(--accent-yellow);
+}
+
+.btn-check {
+  background: linear-gradient(135deg, var(--accent-yellow), #ff9f1c);
+  color: #100b26;
+  padding: 12px 22px;
+  box-shadow: 0 4px 15px rgba(255, 209, 102, 0.35);
+}
+
+.feedback-box {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  display: none;
+}
+
+.feedback-box.success {
+  display: block;
+  background: rgba(0, 245, 212, 0.15);
+  border: 1px solid var(--accent-cyan);
+  color: #fff;
+}
+
+.feedback-box.error {
+  display: block;
+  background: rgba(255, 77, 141, 0.15);
+  border: 1px solid var(--accent-pink);
+  color: #fff;
+}
+
+/* Contextual Tutor Tip inside Feedback */
+.tutor-tip {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.25);
+  font-size: 13.5px;
+  color: var(--accent-yellow);
+  font-weight: 500;
+}
+
+.tutor-tip a {
+  color: var(--accent-cyan);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Victory Promo Card */
+.victory-promo {
+  margin-top: 12px;
+  background: linear-gradient(135deg, rgba(155, 93, 229, 0.3), rgba(0, 245, 212, 0.18));
+  border: 1px solid var(--accent-yellow);
+  border-radius: 14px;
+  padding: 14px;
+  display: none;
+}
+
+.victory-promo.show {
+  display: block;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.victory-promo-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--accent-yellow);
+  margin-bottom: 4px;
+}
+
+.victory-promo-text {
+  font-size: 13px;
+  color: #fff;
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.mini-contact-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mini-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-tg {
+  background: #229ED9;
+  color: #fff;
+}
+
+.mini-wa {
+  background: #25D366;
+  color: #0b0719;
+}
+
+.action-footer {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.btn-next {
+  flex: 1;
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(255, 77, 141, 0.35);
+}
+
+.btn-share {
+  background: var(--bg-card-light);
+  color: var(--accent-yellow);
+  border: 1px solid var(--accent-yellow);
+}
+
+/* Difficulty Tabs */
+.diff-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.diff-tab {
+  flex: 1;
+  padding: 8px;
+  font-size: 13px;
+  border-radius: 10px;
+  background: var(--bg-dark);
+  color: var(--text-muted);
+  border: 1px solid transparent;
+}
+
+.diff-tab.active {
+  background: var(--bg-card-light);
+  color: var(--accent-yellow);
+  border-color: var(--accent-yellow);
+}
+
+/* Tutor Promo Card (Footer) */
+.promo-card {
+  background: linear-gradient(135deg, rgba(29, 21, 66, 0.96), rgba(40, 29, 89, 0.96));
+  border: 2px solid rgba(255, 209, 102, 0.45);
+  border-radius: 22px;
+  padding: 22px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.promo-info {
+  flex: 1;
+  min-width: 260px;
+}
+
+.promo-tag {
+  display: inline-block;
+  background: rgba(255, 209, 102, 0.18);
+  color: var(--accent-yellow);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.promo-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.promo-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.contact-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.contact-btn {
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.15s ease, opacity 0.2s;
+  cursor: pointer;
+}
+
+.contact-btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-tg {
+  background: #229ED9;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(34, 158, 217, 0.35);
+}
+
+.btn-wa {
+  background: #25D366;
+  color: #0b0719;
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+}
+
+.btn-max {
+  background: var(--bg-card-light);
+  color: var(--accent-yellow);
+  border: 1px solid var(--accent-yellow);
+}
+
+.promo-author-box {
+  background: rgba(16, 11, 38, 0.65);
+  border: 1px solid rgba(155, 93, 229, 0.4);
+  border-radius: 16px;
+  padding: 14px 18px;
+  text-align: center;
+  min-width: 210px;
+}
+
+.author-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.author-degree {
+  font-size: 12.5px;
+  color: var(--accent-cyan);
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.author-phone {
+  font-size: 13px;
+  color: var(--accent-yellow);
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+/* Floating Contact Button & Modal */
+.floating-cta {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 8px 25px rgba(255, 77, 141, 0.45);
+  z-index: 900;
+  cursor: pointer;
+}
+
+.floating-cta:hover {
+  transform: translateY(-2px);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 6, 26, 0.8);
+  backdrop-filter: blur(5px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 1100;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-card {
+  background: var(--bg-card);
+  border: 2px solid var(--accent-cyan);
+  border-radius: 24px;
+  padding: 24px;
+  max-width: 440px;
+  width: 100%;
+  position: relative;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--bg-card-light);
+  color: #fff;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 18px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent-yellow);
+  margin-bottom: 6px;
+}
+
+.modal-sub {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.modal-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Confetti Canvas */
+#confetti-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--accent-cyan);
+  color: #0b0719;
+  font-weight: 800;
+  padding: 12px 24px;
+  border-radius: 999px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 1200;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+<div id="toast" class="toast">Скопировано!</div>
+
+<div class="container">
+  <!-- Top Brand Banner -->
+  <div class="author-banner">
+    <div>
+      <div class="brand-title">∑ Математика с Дмитрием Основиным</div>
+      <div class="brand-slogan">Объясню сложную математику простым языком — наглядно и без зубрёжки</div>
+    </div>
+    <div class="brand-badge">Основин Д.И. • к.т.н.</div>
+  </div>
+
+  <header>
+    <div class="logo-area">
+      <div class="logo-badge">🐌</div>
+      <div>
+        <h1>Улитка-Скалолаз</h1>
+        <div class="subtitle">Интерактивный тренажёр на логику и смекалку</div>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill">🔥 Серия: <span class="val" id="streak-val">0</span></div>
+      <div class="stat-pill">⭐ Очки: <span class="val" id="score-val">0</span></div>
+    </div>
+  </header>
+
+  <section class="task-card">
+    <div class="task-tag">Условие задачи</div>
+    <div class="task-text" id="task-description">
+      Загрузка задачи...
+    </div>
+  </section>
+
+  <div class="workspace">
+    <!-- Left: Interactive Well with Scale -->
+    <div class="well-panel" id="well-panel">
+      <div class="sky-indicator">
+        <div class="day-badge">
+          <span id="phase-icon">☀️</span>
+          <span id="day-counter">Старт (День 0)</span>
+        </div>
+        <div class="celestial" id="celestial-body">☀️</div>
+      </div>
+
+      <div class="well-scene">
+        <div class="finish-banner">
+          <span>🚩 ФИНИШ</span>
+          <span id="finish-label">10 м</span>
+        </div>
+
+        <div class="well-wrapper">
+          <div class="ruler" id="ruler-scale"></div>
+          <div class="shaft">
+            <div class="height-trail" id="height-trail"></div>
+            <div class="snail-box" id="snail-box">
+              <div class="snail-tag" id="snail-height-tag">0 м</div>
+              <div class="snail-emoji" id="snail-emoji">🐌</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Controls & Answer -->
+    <div class="control-panel">
+      <div class="panel-box">
+        <div class="panel-title">1. Посмотри, как она ползёт</div>
+        <div class="sim-buttons">
+          <button class="btn-step" id="btn-step" onclick="stepSimulation()">▶ Следующий шаг</button>
+          <button class="btn-reset" onclick="resetSimulation()">↺ В начало</button>
+        </div>
+        <div class="sim-log" id="sim-log">
+          Нажми «Следующий шаг», чтобы увидеть движение за день и ночь!
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-title">2. На какой день улитка выберется?</div>
+
+        <div class="diff-tabs">
+          <button class="diff-tab active" onclick="setDifficulty('easy', this)">Лёгкий</button>
+          <button class="diff-tab" onclick="setDifficulty('medium', this)">Средний</button>
+          <button class="diff-tab" onclick="setDifficulty('hard', this)">Профи</button>
+        </div>
+
+        <div class="answer-row">
+          <input type="number" id="answer-input" placeholder="День №" min="1" max="999" onkeydown="if(event.key==='Enter') checkAnswer()">
+          <button class="btn-check" onclick="checkAnswer()">Проверить</button>
+        </div>
+
+        <div class="feedback-box" id="feedback-box"></div>
+
+        <!-- Victory Invite Block -->
+        <div class="victory-promo" id="victory-promo">
+          <div class="victory-promo-title">🏆 Отличная работа! Проект «Математика с Дмитрием Основиным»</div>
+          <div class="victory-promo-text">
+            Хочешь так же легко щёлкать школьные темы и контрольные? Приходи на занятия — объясню любую тему простым языком!
+          </div>
+          <div class="mini-contact-row">
+            <a class="mini-btn mini-tg" href="https://t.me/Dimaa_on" target="_blank" rel="noopener">✈️ Написать в Telegram</a>
+            <a class="mini-btn mini-wa" href="https://wa.me/79222088339" target="_blank" rel="noopener">💬 Написать в WhatsApp</a>
+          </div>
+        </div>
+
+        <div class="action-footer">
+          <button class="btn-next" onclick="generateTask()">🎲 Новая задача</button>
+          <button class="btn-share" onclick="shareChallenge()">📤 Бросить вызов</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Promo Card -->
+  <footer class="promo-card">
+    <div class="promo-info">
+      <div class="promo-tag">Математика с Дмитрием Основиным</div>
+      <div class="promo-title">Нужно разобраться с математикой? Объясню любую тему понятно!</div>
+      <div class="promo-desc">
+        Индивидуальные занятия для школьников. Помогаю подтянуть оценки, убрать страх перед предметом и научиться решать задачи с пониманием, а не по шаблону.
+      </div>
+      <div class="contact-buttons">
+        <a class="contact-btn btn-tg" href="https://t.me/Dimaa_on" target="_blank" rel="noopener">✈️ Telegram: @Dimaa_on</a>
+        <a class="contact-btn btn-wa" href="https://wa.me/79222088339" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <button class="contact-btn btn-max" onclick="copyPhone()">📱 MAX / Тел: +7-922-208-83-39</button>
+      </div>
+    </div>
+    <div class="promo-author-box">
+      <div class="author-name">Основин Дмитрий Иванович</div>
+      <div class="author-degree">Кандидат технических наук (к.т.н.)</div>
+      <div class="author-phone">+7-922-208-83-39</div>
+    </div>
+  </footer>
+</div>
+
+<!-- Floating Button -->
+<button class="floating-cta" onclick="toggleModal(true)">💬 Задать вопрос преподавателю</button>
+
+<!-- Contact Modal -->
+<div class="modal-overlay" id="contact-modal" onclick="if(event.target===this) toggleModal(false)">
+  <div class="modal-card">
+    <button class="modal-close" onclick="toggleModal(false)">✕</button>
+    <div class="modal-title">Математика с Дмитрием Основиным</div>
+    <div class="modal-sub">
+      Основин Дмитрий Иванович (к.т.н.) — объясню сложную математику простым языком. Выберите удобный способ связи для записи на занятие:
+    </div>
+    <div class="modal-links">
+      <a class="contact-btn btn-tg" href="https://t.me/Dimaa_on" target="_blank" rel="noopener">✈️ Написать в Telegram (@Dimaa_on)</a>
+      <a class="contact-btn btn-wa" href="https://wa.me/79222088339" target="_blank" rel="noopener">💬 Написать в WhatsApp (+7 922 208-83-39)</a>
+      <button class="contact-btn btn-max" onclick="copyPhone()">📋 Скопировать номер для MAX (+7-922-208-83-39)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let H = 10, A = 3, B = 2;
+let correctAnswer = 8;
+let difficulty = 'easy';
+
+// Simulation state
+let currentHeight = 0;
+let currentDay = 0;
+let isDayNext = true;
+let reachedTop = false;
+
+// Player stats
+let score = 0;
+let streak = 0;
+let solvedCurrent = false;
+
+// Audio Synthesizer (Web Audio API)
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration, delay = 0) {
+  try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  } catch (e) {}
+}
+
+function soundClimb() {
+  playTone(320, 'sine', 0.15, 0);
+  playTone(460, 'sine', 0.2, 0.1);
+}
+
+function soundSlide() {
+  playTone(340, 'triangle', 0.18, 0);
+  playTone(210, 'triangle', 0.25, 0.12);
+}
+
+function soundWin() {
+  playTone(523.25, 'sine', 0.15, 0);
+  playTone(659.25, 'sine', 0.15, 0.12);
+  playTone(783.99, 'sine', 0.15, 0.24);
+  playTone(1046.5, 'sine', 0.35, 0.36);
+}
+
+function soundWrong() {
+  playTone(180, 'sawtooth', 0.25, 0);
+}
+
+function setDifficulty(level, btn) {
+  difficulty = level;
+  document.querySelectorAll('.diff-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  generateTask();
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateTask() {
+  if (difficulty === 'easy') {
+    A = randInt(3, 5);
+    B = randInt(1, A - 1);
+    const net = A - B;
+    const daysBeforeLast = randInt(3, 6);
+    H = daysBeforeLast * net + A;
+  } else if (difficulty === 'medium') {
+    A = randInt(4, 8);
+    B = randInt(2, A - 1);
+    const net = A - B;
+    const daysBeforeLast = randInt(5, 11);
+    H = daysBeforeLast * net + randInt(1, A);
+  } else {
+    A = randInt(7, 15);
+    B = randInt(3, A - 2);
+    const net = A - B;
+    const daysBeforeLast = randInt(10, 22);
+    H = daysBeforeLast * net + randInt(1, A);
+  }
+
+  if (H <= A) {
+    correctAnswer = 1;
+  } else {
+    correctAnswer = Math.ceil((H - A) / (A - B)) + 1;
+  }
+
+  solvedCurrent = false;
+  document.getElementById('answer-input').value = '';
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  fb.style.display = 'none';
+  document.getElementById('victory-promo').classList.remove('show');
+
+  document.getElementById('task-description').innerHTML = `
+    Улитка сидит на самом дне колодца глубиной <span class="highlight-num">${H} м</span>. 
+    За каждый день она отважно ползёт вверх на <span class="highlight-up">+${A} м</span>, 
+    но ночью засыпает и сползает вниз на <span class="highlight-down">−${B} м</span>. 
+    <br><strong>На какой по счёту день улитка впервые доберётся до вершины?</strong>
+  `;
+
+  document.getElementById('finish-label').textContent = `${H} м`;
+  buildRuler();
+  resetSimulation();
+}
+
+function buildRuler() {
+  const ruler = document.getElementById('ruler-scale');
+  ruler.innerHTML = '';
+
+  let step = 1;
+  if (H > 15 && H <= 40) step = 5;
+  else if (H > 40) step = 10;
+
+  for (let m = 0; m <= H; m++) {
+    const isMajor = (m === 0 || m === H || m % step === 0);
+    if (!isMajor && H > 25) continue;
+
+    const pct = (m / H) * 100;
+    const tick = document.createElement('div');
+    tick.className = 'tick' + (isMajor ? ' major' : '');
+    tick.style.bottom = `${pct}%`;
+    tick.innerHTML = `${isMajor ? m + ' м' : ''}<div class="tick-line"></div>`;
+    ruler.appendChild(tick);
+  }
+}
+
+function updateVisuals(animClass = '') {
+  const pct = Math.min(100, Math.max(0, (currentHeight / H) * 100));
+  document.getElementById('height-trail').style.height = `${pct}%`;
+  document.getElementById('snail-box').style.bottom = `${pct}%`;
+  document.getElementById('snail-height-tag').textContent = `${currentHeight} / ${H} м`;
+
+  const emoji = document.getElementById('snail-emoji');
+  emoji.className = 'snail-emoji';
+  void emoji.offsetWidth;
+  if (animClass) emoji.classList.add(animClass);
+
+  const panel = document.getElementById('well-panel');
+  const phaseIcon = document.getElementById('phase-icon');
+  const celestial = document.getElementById('celestial-body');
+  const dayCounter = document.getElementById('day-counter');
+
+  if (reachedTop) {
+    panel.classList.remove('night-mode');
+    phaseIcon.textContent = '🏆';
+    celestial.textContent = '🎉';
+    dayCounter.textContent = `Победа на ${currentDay}-й день!`;
+  } else if (currentDay === 0) {
+    panel.classList.remove('night-mode');
+    phaseIcon.textContent = '☀️';
+    celestial.textContent = '☀️';
+    dayCounter.textContent = 'Старт (0 м)';
+  } else if (!isDayNext) {
+    panel.classList.remove('night-mode');
+    phaseIcon.textContent = '☀️';
+    celestial.textContent = '☀️';
+    dayCounter.textContent = `День ${currentDay} (вечер)`;
+  } else {
+    panel.classList.add('night-mode');
+    phaseIcon.textContent = '🌙';
+    celestial.textContent = '🌙';
+    dayCounter.textContent = `Ночь ${currentDay} (утро)`;
+  }
+}
+
+function stepSimulation() {
+  if (reachedTop) return;
+
+  const log = document.getElementById('sim-log');
+
+  if (isDayNext) {
+    currentDay++;
+    const prev = currentHeight;
+    currentHeight = Math.min(H, currentHeight + A);
+    isDayNext = false;
+
+    if (currentHeight >= H) {
+      reachedTop = true;
+      document.getElementById('btn-step').disabled = true;
+      log.innerHTML = `🎉 <strong>День ${currentDay}:</strong> Ура! Улитка проползла вверх и достигла вершины (${H} м)!`;
+      soundWin();
+      updateVisuals('snail-win');
+      launchConfetti();
+    } else {
+      log.innerHTML = `☀️ <strong>День ${currentDay}:</strong> Поднялась с ${prev} м до <strong>${currentHeight} м</strong> (+${A} м).`;
+      soundClimb();
+      updateVisuals('snail-climbing');
+    }
+  } else {
+    const prev = currentHeight;
+    currentHeight = Math.max(0, currentHeight - B);
+    isDayNext = true;
+    log.innerHTML = `🌙 <strong>Ночь ${currentDay}:</strong> Во сне сползла с ${prev} м до <strong>${currentHeight} м</strong> (−${B} м).`;
+    soundSlide();
+    updateVisuals('snail-sliding');
+  }
+}
+
+function resetSimulation() {
+  currentHeight = 0;
+  currentDay = 0;
+  isDayNext = true;
+  reachedTop = false;
+  document.getElementById('btn-step').disabled = false;
+  document.getElementById('sim-log').textContent = 'Нажми «Следующий шаг», чтобы увидеть движение за день и ночь!';
+  updateVisuals();
+}
+
+function checkAnswer() {
+  const val = parseInt(document.getElementById('answer-input').value, 10);
+  const fb = document.getElementById('feedback-box');
+
+  if (isNaN(val) || val < 1) {
+    fb.className = 'feedback-box error';
+    fb.textContent = 'Введи целое число дней (например, 8).';
+    return;
+  }
+
+  if (val === correctAnswer) {
+    fb.className = 'feedback-box success';
+    const net = A - B;
+    fb.innerHTML = `
+      🎯 <strong>Точно в яблочко! Ответ: ${correctAnswer}-й день!</strong><br>
+      В последний день улитка сразу доползает до края (+${A} м) и уже не сползает обратно ночью. 
+      До этого за ${correctAnswer - 1} сут. она набирала по ${net} м в сутки.
+    `;
+    soundWin();
+    launchConfetti();
+    document.getElementById('victory-promo').classList.add('show');
+
+    if (!solvedCurrent) {
+      solvedCurrent = true;
+      streak++;
+      score += (difficulty === 'easy' ? 10 : difficulty === 'medium' ? 20 : 35);
+      document.getElementById('streak-val').textContent = streak;
+      document.getElementById('score-val').textContent = score;
+    }
+
+    currentHeight = H;
+    currentDay = correctAnswer;
+    reachedTop = true;
+    document.getElementById('btn-step').disabled = true;
+    updateVisuals('snail-win');
+  } else {
+    streak = 0;
+    document.getElementById('streak-val').textContent = streak;
+    fb.className = 'feedback-box error';
+    soundWrong();
+
+    const tutorHint = `
+      <div class="tutor-tip">
+        💡 <strong>Подсказка от Дмитрия Основина (к.т.н.):</strong> не дели высоту в лоб — сначала отложи последний дневной рывок (${A} м). 
+        Если такие задачи путают, <a href="https://t.me/Dimaa_on" target="_blank" rel="noopener">напиши мне в Telegram</a> — разберём на занятии за 15 минут!
+      </div>
+    `;
+
+    const naive = Math.ceil(H / (A - B));
+    if (val === naive && naive !== correctAnswer) {
+      fb.innerHTML = `
+        ⚠️ <strong>Почти! Ловушка!</strong> Ты просто поделил ${H} на (${A} − ${B}). 
+        Помни: когда улитка доберётся до верха днём, ночью она уже <strong>не сползёт вниз</strong>! Попробуй ещё раз.
+        ${tutorHint}
+      `;
+    } else if (val < correctAnswer) {
+      fb.innerHTML = `
+        ❌ <strong>Маловато!</strong> На ${val}-й день улитка ещё не успеет добраться до края колодца. Проверь по шагам слева!
+        ${tutorHint}
+      `;
+    } else {
+      fb.innerHTML = `
+        ❌ <strong>Многовато!</strong> Улитка выберется раньше, чем на ${val}-й день. Помни про рывок в последний день!
+        ${tutorHint}
+      `;
+    }
+  }
+}
+
+function shareChallenge() {
+  const text = `🐌 Сможешь решить задачку про улитку?
+Колодец глубиной ${H} м. Днём улитка ползёт вверх на +${A} м, ночью сползает на −${B} м. На какой день она выберется?
+Мой счёт: ${score} ⭐ (серия ${streak} 🔥)!
+Решено в проекте «Математика с Дмитрием Основиным» (к.т.н.) — объясню математику понятно! Запись: @Dimaa_on`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('Скопировано! Отправляй друзьям 🚀'));
+  } else {
+    showToast('Скопировано! Отправляй друзьям 🚀');
+  }
+}
+
+function copyPhone() {
+  const phone = '+7-922-208-83-39';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(phone).then(() => showToast('Номер +7-922-208-83-39 скопирован! 📱'));
+  } else {
+    showToast('Номер: +7-922-208-83-39');
+  }
+}
+
+function toggleModal(show) {
+  const modal = document.getElementById('contact-modal');
+  if (show) modal.classList.add('open');
+  else modal.classList.remove('open');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// Confetti particle animation
+const canvas = document.getElementById('confetti-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function launchConfetti() {
+  const colors = ['#ffd166', '#00f5d4', '#ff4d8d', '#9b5de5', '#ffffff'];
+  for (let i = 0; i < 85; i++) {
+    particles.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      vx: (Math.random() - 0.5) * 16,
+      vy: (Math.random() - 0.7) * 16,
+      size: Math.random() * 8 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      life: 80 + Math.random() * 40
+    });
+  }
+  if (particles.length <= 85) animateConfetti();
+}
+
+function animateConfetti() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach((p, idx) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.35;
+    p.life--;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x, p.y, p.size, p.size);
+    if (p.life <= 0) particles.splice(idx, 1);
+  });
+  if (particles.length > 0) {
+    requestAnimationFrame(animateConfetti);
+  }
+}
+
+// Start initial task
+generateTask();
+</script>
+</body>
+</html>
